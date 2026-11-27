@@ -2,6 +2,8 @@
 
 Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with an optional Gemini AI helper, plus the full manual guide below.
 
+New here? Watch the [video tutorial](tutorial/dualboot-tutorial.mp4) (3 min) first.
+
 ## Automated setup
 
 ```

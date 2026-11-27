@@ -1,0 +1,17 @@
+<section id="live" class="dark" data-transition="fade">
+<p class="eyebrow">STEP 4 · LIVE USB</p>
+<h2>Start the installer</h2>
+<div class="code in" style="--i:0">
+<p class="ln"><span class="c"># 1. Wi-Fi (skip on Ethernet)</span></p>
+<p class="ln"><span class="p">#</span> iwctl</p>
+<p class="ln"><span class="p">[iwd]#</span> station wlan0 connect "WIFI_NAME"</p>
+<p class="ln"><span class="p">[iwd]#</span> exit</p>
+<p class="ln"><span class="c"># 2. Optional AI helper (only lasts until reboot)</span></p>
+<p class="ln"><span class="p">#</span> export GEMINI_API_KEY=your_key</p>
+<p class="ln"><span class="c"># 3. Get the scripts and look at the plan</span></p>
+<p class="ln"><span class="p">#</span> curl -fsSLO https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh</p>
+<p class="ln"><span class="p">#</span> bash bootstrap.sh --dry-run</p>
+</div>
+<p class="body in" style="--i:1;margin-top:40px">The curl link only works while the GitHub repo is public. Private repo: copy the linux folder on a USB.</p>
+<aside>The export line has to be typed in the same terminal before bootstrap.sh. To avoid typing a long key, save it in gemini-key.txt on a USB and run: export GEMINI_API_KEY=$(cat /run/usb/gemini-key.txt).</aside>
+</section>

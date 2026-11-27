@@ -1,0 +1,12 @@
+# Tutorials
+
+- **Video:** [`dualboot-tutorial.mp4`](dualboot-tutorial.mp4), about 3 minutes, 1080p, with captions (no voice).
+- **Slides:** the source of the 15-slide deck is in [`deck/project/`](deck/project/): `deck.json`, `deck.css` and one HTML file per slide.
+
+## Rebuild the video
+
+Needs `google-chrome-stable`, `ffmpeg` and `python3`. Edit `captions.json` or the slides, then:
+
+```bash
+python3 -I build.py deck dualboot-tutorial.mp4
+```

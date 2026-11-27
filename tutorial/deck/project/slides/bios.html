@@ -1,0 +1,15 @@
+<section id="bios" class="alt" data-transition="fade">
+<p class="eyebrow">STEP 2 · BY HAND</p>
+<h2>BIOS settings</h2>
+<table class="in" style="--i:0">
+<tr class="head"><th style="width:28%">Setting</th><th style="width:22%">Set to</th><th style="width:50%">Why</th></tr>
+<tr><td>Boot mode</td><td>UEFI only</td><td>Arch and GRUB here are UEFI</td></tr>
+<tr><td>CSM / Legacy</td><td>Off</td><td>Stops the USB booting in the wrong mode</td></tr>
+<tr><td>Secure Boot</td><td>Off</td><td>The Arch ISO isn’t signed</td></tr>
+<tr><td>Storage mode</td><td>AHCI</td><td>With RAID / RST / VMD Linux can’t see the disk</td></tr>
+<tr><td>Fast Boot</td><td>Off</td><td>So the USB and boot menu show up</td></tr>
+<tr><td>TPM / fTPM</td><td>Leave on</td><td>Windows 11 needs it</td></tr>
+</table>
+<p class="body in" style="--i:1;margin-top:40px">Open it with F2 / Del / F10 / F1 at power-on, or from Windows: shutdown /r /fw. Save with F10.</p>
+<aside>No script can change these safely, so this is the one step you do by hand. If the disk is in RAID or VMD mode, follow the Safe Mode trick that prep.ps1 prints before switching to AHCI, or Windows won't boot.</aside>
+</section>

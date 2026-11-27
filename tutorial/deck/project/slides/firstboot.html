@@ -1,0 +1,24 @@
+<section id="firstboot" class="alt" data-transition="fade">
+<p class="eyebrow">AFTER THE INSTALL</p>
+<h2>First boot</h2>
+<div class="row" style="align-items:flex-start">
+<div class="grub in" style="--i:0;flex:1">
+<p class="item sel">Arch Linux</p>
+<p class="item">Advanced options for Arch Linux</p>
+<p class="item">Windows Boot Manager (on /dev/nvme0n1p2)</p>
+<p class="item">UEFI Firmware Settings</p>
+<p class="hint">↑ ↓ to choose · Enter to boot · 10 s</p>
+</div>
+<div class="code in" style="--i:1;flex:1">
+<p class="ln"><span class="c"># update everything</span></p>
+<p class="ln"><span class="p">$</span> sudo pacman -Syu</p>
+<p class="ln"><span class="c"># pick a desktop (KDE)</span></p>
+<p class="ln"><span class="p">$</span> sudo pacman -S plasma-meta sddm</p>
+<p class="ln"><span class="p">$</span> sudo systemctl enable sddm</p>
+<p class="ln"><span class="c"># see the Windows drive</span></p>
+<p class="ln"><span class="p">$</span> lsblk -f</p>
+</div>
+</div>
+<p class="body in" style="--i:2;margin-top:40px">No Windows entry yet? It’s added on its own at the first boot, or run sudo grub-mkconfig -o /boot/grub/grub.cfg.</p>
+<aside>GRUB shows for 10 seconds and then starts Arch. Pick Windows Boot Manager to go to Windows. If you set DESKTOP=kde or gnome in config.env, the desktop is already installed.</aside>
+</section>

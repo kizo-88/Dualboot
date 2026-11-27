@@ -1,0 +1,16 @@
+<section id="repair" data-transition="fade">
+<p class="eyebrow">WHEN SOMETHING BREAKS</p>
+<h2>Fixing the boot menu</h2>
+<p class="body in" style="--i:0;margin-bottom:36px">For when Windows Update puts Windows first, or you see “grub rescue&gt;”.</p>
+<div class="code in" style="--i:1">
+<p class="ln"><span class="c"># from inside Arch</span></p>
+<p class="ln"><span class="p">$</span> sudo bash linux/repair.sh</p>
+<p class="ln"><span class="c"># from the live USB</span></p>
+<p class="ln"><span class="p">#</span> curl -fsSLO https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh</p>
+<p class="ln"><span class="p">#</span> bash bootstrap.sh repair</p>
+<p class="ln"><span class="c"># only the boot order (numbers from efibootmgr)</span></p>
+<p class="ln"><span class="p">$</span> sudo efibootmgr -o 0002,0000</p>
+</div>
+<p class="body in" style="--i:2;margin-top:40px">repair.sh reinstalls GRUB, turns os-prober on, re-detects Windows and puts Arch first.</p>
+<aside>repair.sh works from both places: on the live USB it finds and mounts your Arch install itself. efibootmgr with no options lists the entries and their numbers.</aside>
+</section>

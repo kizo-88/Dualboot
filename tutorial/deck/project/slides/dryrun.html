@@ -1,0 +1,19 @@
+<section id="dryrun" data-transition="fade">
+<p class="eyebrow">STEP 5 · CHECK BEFORE WRITING</p>
+<h2>Read the plan</h2>
+<div class="code in" style="--i:0">
+<p class="ln"><span class="p">==&gt;</span> Plan</p>
+<p class="ln">Disk ............ /dev/nvme0n1 (Samsung SSD, 931.5GiB)</p>
+<p class="ln">New partition ... 120.0GiB ext4 for Arch, in the free space</p>
+<p class="ln"><span class="o">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;-&gt; only this NEW partition gets formatted</span></p>
+<p class="ln">EFI partition ... /dev/nvme0n1p2 (shared with Windows, <span class="g">NOT formatted</span>)</p>
+<p class="ln">Bootloader ...... GRUB, Windows in the menu, Arch first</p>
+<p class="ln"><span class="g">  ok</span>  Dry run: nothing was changed.</p>
+</div>
+<div class="row" style="margin-top:40px">
+<div class="card in" style="--i:1"><p class="num">Disk</p><p class="txt">Is it the drive Windows is on?</p></div>
+<div class="card in" style="--i:2"><p class="num">Size</p><p class="txt">Is it the space you freed in Windows?</p></div>
+<div class="card in" style="--i:3"><p class="num">EFI</p><p class="txt">Does it say NOT formatted?</p></div>
+</div>
+<aside>The dry run finds the Windows EFI partition and the largest free space, then prints exactly what it would do. Nothing is written. With a Gemini key set, Gemini reviews this plan too and answers OK or STOP. The numbers on screen are an example.</aside>
+</section>

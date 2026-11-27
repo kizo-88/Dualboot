@@ -1,0 +1,26 @@
+<section id="gemini" data-transition="fade">
+<p class="eyebrow">OPTIONAL · ai.sh</p>
+<h2>The Gemini helper</h2>
+<div class="row" style="align-items:stretch">
+<div class="card in" style="--i:0">
+<p class="title">What it does</p>
+<p class="txt">Reviews the plan and answers OK or STOP before anything is written.</p>
+<p class="txt">Explains a failed step and how to fix it.</p>
+<p class="txt">Answers questions: ai.sh ask "…"</p>
+</div>
+<div class="card in" style="--i:1">
+<p class="title">What it doesn’t do</p>
+<p class="txt">Run commands. It only gives advice.</p>
+<p class="txt">See passwords. They never reach the log.</p>
+<p class="txt">Block the install. Without a key, it works the same.</p>
+</div>
+<div class="card in" style="--i:2">
+<p class="title">What it sends</p>
+<p class="txt">Disk layout and partition table.</p>
+<p class="txt">UEFI boot entries and the plan.</p>
+<p class="txt">The last 80 log lines, only when a step fails.</p>
+</div>
+</div>
+<p class="body in" style="--i:3;margin-top:40px">Free key: aistudio.google.com/apikey · model: gemini-flash-latest (change with GEMINI_MODEL)</p>
+<aside>Gemini is a second opinion, not the installer. Treat its answers as advice and check them before running anything. Never commit the key to the repo.</aside>
+</section>

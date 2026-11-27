@@ -1,0 +1,18 @@
+<section id="install" class="alt" data-transition="fade">
+<p class="eyebrow">STEP 6 · INSTALL</p>
+<h2>Run it for real</h2>
+<div class="code in" style="--i:0;margin-bottom:36px">
+<p class="ln"><span class="p">#</span> bash bootstrap.sh&#160;&#160;&#160;<span class="c"># asks for passwords, then type yes</span></p>
+</div>
+<div class="grid4">
+<div class="card in" style="--i:1"><p class="num">1</p><p class="txt">Backs up the partition table</p></div>
+<div class="card in" style="--i:2"><p class="num">2</p><p class="txt">Creates the new partition in free space</p></div>
+<div class="card in" style="--i:3"><p class="num">3</p><p class="txt">Formats it as ext4, mounts EFI</p></div>
+<div class="card in" style="--i:4"><p class="num">4</p><p class="txt">Installs Arch with pacstrap</p></div>
+<div class="card in" style="--i:5"><p class="num">5</p><p class="txt">Sets time zone, language, user, sudo</p></div>
+<div class="card in" style="--i:6"><p class="num">6</p><p class="txt">Adds NVIDIA driver and zram if needed</p></div>
+<div class="card in" style="--i:7"><p class="num">7</p><p class="txt">Installs GRUB, finds Windows</p></div>
+<div class="card in" style="--i:8"><p class="num">8</p><p class="txt">Puts Arch first in boot order</p></div>
+</div>
+<aside>After you type yes it runs on its own; pacstrap takes the longest, depending on your internet. When it says Done, remove the USB and reboot. The log and partition-table backup are saved in /root on the new system.</aside>
+</section>

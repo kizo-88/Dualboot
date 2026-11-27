@@ -1,0 +1,27 @@
+<section id="usb" data-transition="fade">
+<p class="eyebrow">STEP 3 · BOOT THE USB</p>
+<h2>Start the live USB</h2>
+<div class="row">
+<div class="card in" style="--i:0">
+<p class="num">01</p>
+<p class="title">Open the boot menu</p>
+<p class="txt">Press F12, F11, F8 or Esc right after power-on (depends on the PC).</p>
+</div>
+<div class="card in" style="--i:1">
+<p class="num">02</p>
+<p class="title">Pick the USB</p>
+<p class="txt">Choose the entry that starts with “UEFI:” and the USB’s name.</p>
+</div>
+<div class="card in" style="--i:2">
+<p class="num">03</p>
+<p class="title">Pick the ISO</p>
+<p class="txt">In Ventoy choose archlinux-…-x86_64.iso, then “Boot in normal mode”.</p>
+</div>
+</div>
+<div class="code in" style="--i:3;margin-top:48px">
+<p class="ln"><span class="c"># you land here as root:</span></p>
+<p class="ln"><span class="g">root@archiso</span> <span class="p">~ #</span> cat /sys/firmware/efi/fw_platform_size</p>
+<p class="ln">64 <span class="c">  ← UEFI mode is working</span></p>
+</div>
+<aside>If the PC boots straight into Windows, the boot menu key was missed or Fast Boot is still on. On the Arch live system you are already root, so no sudo is needed. Seeing 64 confirms UEFI mode.</aside>
+</section>

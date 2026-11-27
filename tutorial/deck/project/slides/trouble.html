@@ -1,0 +1,16 @@
+<section id="trouble" class="alt" data-transition="fade">
+<p class="eyebrow">COMMON PROBLEMS</p>
+<h2>Troubleshooting</h2>
+<table class="in" style="--i:0;font-size:26px">
+<tr class="head"><th style="width:38%">Problem</th><th style="width:62%">Fix</th></tr>
+<tr><td>PC goes straight to Windows</td><td>Put Arch first in BIOS boot order, or run repair.sh</td></tr>
+<tr><td>No Windows in the GRUB menu</td><td>sudo grub-mkconfig -o /boot/grub/grub.cfg</td></tr>
+<tr><td>USB doesn’t boot</td><td>Secure Boot or CSM still on; pick the “UEFI:” entry</td></tr>
+<tr><td>Installer can’t see the disk</td><td>Storage mode is RAID / RST / VMD: switch to AHCI</td></tr>
+<tr><td>BitLocker asks for the key</td><td>Enter it from aka.ms/myrecoverykey</td></tr>
+<tr><td>Black screen with NVIDIA</td><td>At GRUB press e, add nomodeset, boot, fix the driver</td></tr>
+<tr><td>“No internet” on live USB</td><td>iwctl → station wlan0 connect "NAME"</td></tr>
+<tr><td>A step failed</td><td>Read the Gemini answer, or the log in /tmp</td></tr>
+</table>
+<aside>Most problems come from BIOS settings or Windows Update changing the boot order. repair.sh fixes GRUB and the boot order in one go.</aside>
+</section>

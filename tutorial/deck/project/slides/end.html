@@ -1,0 +1,18 @@
+<section id="end" class="dark">
+<p class="eyebrow">KEEP THIS</p>
+<h2>Quick reference</h2>
+<div class="code in" style="--i:0">
+<p class="ln"><span class="c"># disks and boot entries</span></p>
+<p class="ln"><span class="p">$</span> lsblk -f&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c"># partitions</span></p>
+<p class="ln"><span class="p">$</span> efibootmgr&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c"># UEFI entries + boot order</span></p>
+<p class="ln"><span class="c"># menu and firmware</span></p>
+<p class="ln"><span class="p">$</span> sudo grub-mkconfig -o /boot/grub/grub.cfg</p>
+<p class="ln"><span class="p">$</span> systemctl reboot --firmware-setup</p>
+<p class="ln"><span class="p">$</span> sudo efibootmgr -n 0000 &amp;&amp; reboot&#160;&#160;&#160;<span class="c"># Windows once</span></p>
+<p class="ln"><span class="c"># keep it updated</span></p>
+<p class="ln"><span class="p">$</span> sudo pacman -Syu</p>
+</div>
+<div class="spacer"></div>
+<p class="small in" style="--i:1">Scripts and full guide: github.com/kizo-88/Dualboot</p>
+<aside>That's the whole setup. The full written guide, with every manual command, is in the repo's README.</aside>
+</section>

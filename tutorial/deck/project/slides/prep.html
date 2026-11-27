@@ -1,0 +1,18 @@
+<section id="prep" data-transition="fade">
+<p class="eyebrow">STEP 1 · WINDOWS</p>
+<h2>Prepare Windows</h2>
+<div class="grid4" style="grid-template-columns:1fr 1fr 1fr">
+<div class="card in" style="--i:0"><p class="num">Check</p><p class="txt">UEFI mode, Secure Boot, BitLocker, RAID/VMD</p></div>
+<div class="card in" style="--i:1"><p class="num">Power</p><p class="txt">Fast Startup and hibernation off, clock in UTC</p></div>
+<div class="card in" style="--i:2"><p class="num">Space</p><p class="txt">Shrinks C: and leaves the space unallocated</p></div>
+<div class="card in" style="--i:3"><p class="num">ISO</p><p class="txt">Downloads Arch and checks its SHA256</p></div>
+<div class="card in" style="--i:4"><p class="num">USB</p><p class="txt">Installs Ventoy and copies the ISO on</p></div>
+<div class="card in" style="--i:5"><p class="num">BIOS</p><p class="txt">Offers to reboot into the firmware settings</p></div>
+</div>
+<div class="code in" style="--i:6;margin-top:36px">
+<p class="ln"><span class="c"># PowerShell as Administrator, in the repo folder</span></p>
+<p class="ln"><span class="p">PS&gt;</span> powershell -ExecutionPolicy Bypass -File .\windows\prep.ps1 -DryRun</p>
+<p class="ln"><span class="p">PS&gt;</span> powershell -ExecutionPolicy Bypass -File .\windows\prep.ps1 -ShrinkGB 120</p>
+</div>
+<aside>Run the dry run first: it shows every step without changing anything. The real run asks before each change, and you must type ERASE before it wipes the USB. If BitLocker is on, save your recovery key at aka.ms/myrecoverykey first.</aside>
+</section>
