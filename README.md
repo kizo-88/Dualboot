@@ -4,6 +4,28 @@ Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with
 
 New here? Watch the [video tutorial](tutorial/dualboot-tutorial.mp4) (3½ min) first.
 
+## Slides
+
+<a href="tutorial/slides/01-cover.png"><img src="tutorial/slides/01-cover.png" alt="Arch Linux + Windows dual boot: tutorial slides"></a>
+
+<details open>
+<summary><b>All 17 slides</b> (click a slide to open it full size)</summary>
+
+<table>
+<tr><td align="center" width="50%"><a href="tutorial/slides/02-flow.png"><img src="tutorial/slides/02-flow.png" alt="The whole flow"></a><br><sub>The whole flow</sub></td><td align="center" width="50%"><a href="tutorial/slides/03-roles.png"><img src="tutorial/slides/03-roles.png" alt="Who does what"></a><br><sub>Who does what</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/04-downloads.png"><img src="tutorial/slides/04-downloads.png" alt="What you need"></a><br><sub>What you need</sub></td><td align="center" width="50%"><a href="tutorial/slides/05-prep.png"><img src="tutorial/slides/05-prep.png" alt="Step 1 · Prepare Windows"></a><br><sub>Step 1 · Prepare Windows</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/06-bios.png"><img src="tutorial/slides/06-bios.png" alt="Step 2 · BIOS settings"></a><br><sub>Step 2 · BIOS settings</sub></td><td align="center" width="50%"><a href="tutorial/slides/07-usb.png"><img src="tutorial/slides/07-usb.png" alt="Step 3 · Start the live USB"></a><br><sub>Step 3 · Start the live USB</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/08-live.png"><img src="tutorial/slides/08-live.png" alt="Step 4 · Start the installer"></a><br><sub>Step 4 · Start the installer</sub></td><td align="center" width="50%"><a href="tutorial/slides/09-dryrun.png"><img src="tutorial/slides/09-dryrun.png" alt="Step 5 · Read the plan"></a><br><sub>Step 5 · Read the plan</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/10-install.png"><img src="tutorial/slides/10-install.png" alt="Step 6 · Run it for real"></a><br><sub>Step 6 · Run it for real</sub></td><td align="center" width="50%"><a href="tutorial/slides/11-safety.png"><img src="tutorial/slides/11-safety.png" alt="Safety built in"></a><br><sub>Safety built in</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/12-gemini.png"><img src="tutorial/slides/12-gemini.png" alt="The Gemini helper"></a><br><sub>The Gemini helper</sub></td><td align="center" width="50%"><a href="tutorial/slides/13-fixmode.png"><img src="tutorial/slides/13-fixmode.png" alt="Fix mode"></a><br><sub>Fix mode</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/14-firstboot.png"><img src="tutorial/slides/14-firstboot.png" alt="First boot"></a><br><sub>First boot</sub></td><td align="center" width="50%"><a href="tutorial/slides/15-repair.png"><img src="tutorial/slides/15-repair.png" alt="Fixing the boot menu"></a><br><sub>Fixing the boot menu</sub></td></tr>
+<tr><td align="center" width="50%"><a href="tutorial/slides/16-trouble.png"><img src="tutorial/slides/16-trouble.png" alt="Troubleshooting"></a><br><sub>Troubleshooting</sub></td><td align="center" width="50%"><a href="tutorial/slides/17-end.png"><img src="tutorial/slides/17-end.png" alt="Quick reference"></a><br><sub>Quick reference</sub></td></tr>
+</table>
+
+</details>
+
+Slide sources are in [`tutorial/deck/`](tutorial/deck/project/). Rebuild the images with `python3 -I tutorial/build.py tutorial/deck --stills tutorial/slides`.
+
 ## Automated setup
 
 ```

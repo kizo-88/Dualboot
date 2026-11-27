@@ -3,6 +3,7 @@
 Each slide is rendered by headless Chrome once per reveal step (cards appear one
 by one, code blocks line by line), then ffmpeg joins the frames with fades.
 Usage: python3 -I build.py DECK_DIR OUT_MP4
+       python3 -I build.py DECK_DIR --stills OUT_DIR   (one PNG per slide, for the README)
 """
 import html
 import json
@@ -58,13 +59,14 @@ document.body.dataset.steps = units.length;
 """
 
 
-def page(slide_id, idx):
-    body = (DECK / f"project/slides/{slide_id}.html").read_text()
-    cap = html.escape(captions.get(slide_id, ""))
-    progress = round(1920 * (idx + 1) / len(order))
-    # put caption + progress bar inside the section so they paint on top
-    body = re.sub(r"</section>\s*$", f'<div class="bar" style="width:{progress}px"></div>'
-                  f'<div class="cap"><p>{cap}</p></div></section>', body.strip())
+def page(slide_id, idx, video=True):
+    body = (DECK / f"project/slides/{slide_id}.html").read_text().strip()
+    if video:
+        cap = html.escape(captions.get(slide_id, ""))
+        progress = round(1920 * (idx + 1) / len(order))
+        # put caption + progress bar inside the section so they paint on top
+        body = re.sub(r"</section>\s*$", f'<div class="bar" style="width:{progress}px"></div>'
+                      f'<div class="cap"><p>{cap}</p></div></section>', body)
     doc = (f"<!doctype html><html><head><meta charset='utf-8'>{fonts}"
            f"<style>{RESET}{css}{EXTRA_CSS}</style></head><body>{body}<script>{JS}</script></body></html>")
     path = WORK / f"{slide_id}.html"
@@ -77,6 +79,20 @@ def chrome(*args):
                            "--no-first-run", "--window-size=1920,1080", "--virtual-time-budget=4000",
                            *args], capture_output=True, text=True, check=True).stdout
 
+
+# build.py DECK --stills OUTDIR  -> one clean PNG per slide (no caption), 1280 px wide
+if sys.argv[2] == "--stills":
+    outdir = pathlib.Path(sys.argv[3])
+    outdir.mkdir(parents=True, exist_ok=True)
+    for idx, sid in enumerate(order):
+        src = page(sid, idx, video=False)
+        png = WORK / f"still-{sid}.png"
+        chrome(f"--screenshot={png}", src.as_uri())
+        dest = outdir / f"{idx + 1:02d}-{sid}.png"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-vf", "scale=1280:-1",
+                        str(dest)], check=True)
+        print("wrote", dest)
+    sys.exit(0)
 
 clips = []
 for idx, sid in enumerate(order):
