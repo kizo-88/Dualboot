@@ -41,6 +41,26 @@ read_password() {
   printf -v "$2" '%s' "$p1"
 }
 
+# run_step "Description" CMD ARGS...
+# Runs one command. If it fails and GEMINI_API_KEY is set, Gemini suggests fix commands
+# (each runs only after you press y), then you can retry the step. Needs $AI_SH and $LOG.
+run_step() {
+  local desc=$1 rc
+  shift
+  while :; do
+    if "$@"; then return 0; else rc=$?; fi
+    warn "$desc failed (exit $rc)"
+    if [[ -n ${GEMINI_API_KEY:-} && -n ${AI_SH:-} ]]; then
+      info "Asking Gemini how to fix it (sends the last log lines, no passwords)"
+      "$AI_SH" fix "$*" "$rc" "${LOG:-/dev/null}" || warn "Gemini request failed."
+    fi
+    if ! confirm "Retry: $desc?"; then
+      AI_DONE=1
+      return "$rc"
+    fi
+  done
+}
+
 human() { numfmt --to=iec --suffix=iB --round=nearest --format='%.1f' "$1"; }
 
 is_live_iso() { [[ -d /run/archiso ]]; }

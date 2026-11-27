@@ -5,8 +5,8 @@
 # Installs Arch into the largest unallocated space on the Windows disk, reuses the
 # Windows EFI partition (never formats it) and sets up GRUB with Windows in the menu.
 # Nothing is written to disk until you type "yes". --dry-run only shows the plan.
-# Optional: export GEMINI_API_KEY=... first to get an AI review of the plan and
-# an explanation if a step fails.
+# Optional: export GEMINI_API_KEY=... first to get an AI review of the plan, and
+# fix commands if a step fails (each runs only after you press y; AI_RUN=0 = advice only).
 set -Eeuo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -43,6 +43,11 @@ LOG=/tmp/dualboot-install.log
 : >"$LOG"
 exec > >(tee -a "$LOG") 2>&1
 
+AI_SH="$SCRIPT_DIR/ai.sh"
+AI_DONE=0       # set when Gemini already looked at the failure
+ROOT=""         # the new partition, once created
+export AI_CONTEXT="Nothing is installed yet and nothing is mounted at /mnt."
+
 MOUNTED=0
 cleanup() {
   if ((MOUNTED)); then
@@ -55,9 +60,13 @@ on_error() {
   trap - ERR
   warn "Step failed (exit $rc) at line $line: $cmd"
   warn "Full log: $LOG"
-  if [[ -n ${GEMINI_API_KEY:-} ]]; then
-    info "Asking Gemini what went wrong (sends the last log lines, no passwords)"
-    "$SCRIPT_DIR/ai.sh" explain "$cmd" "$rc" "$LOG" || warn "Gemini request failed."
+  if [[ -n ${GEMINI_API_KEY:-} ]] && ((AI_DONE == 0)); then
+    info "Asking Gemini how to fix it (sends the last log lines, no passwords)"
+    "$AI_SH" fix "$cmd" "$rc" "$LOG" || warn "Gemini request failed."
+  fi
+  if [[ -n $ROOT ]]; then
+    warn "The new partition $ROOT was already created. Before running the installer again,"
+    warn "delete it in 'cfdisk' (select $ROOT -> Delete -> Write) so its space is free again."
   fi
   cleanup
   exit "$rc"
@@ -235,13 +244,14 @@ mkfs.ext4 -F -L ArchLinux "$ROOT"
 mount "$ROOT" /mnt
 MOUNTED=1
 mount --mkdir "$ESP" /mnt/boot/efi
+export AI_CONTEXT="The new Arch system is on $ROOT, mounted at /mnt, with the EFI partition at /mnt/boot/efi. Run commands for it as: arch-chroot /mnt <command>."
 ok "Mounted $ROOT on /mnt and $ESP on /mnt/boot/efi"
 
 # ---------------------------------------------------------------- install
 info "Installing packages (this takes a while)"
 timedatectl set-ntp true || true
-pacman -Sy --noconfirm --needed archlinux-keyring
-pacstrap -K /mnt "${PKGS[@]}"
+run_step "Updating the package keyring" pacman -Sy --noconfirm --needed archlinux-keyring
+run_step "Installing packages" pacstrap -K /mnt "${PKGS[@]}"
 genfstab -U /mnt >>/mnt/etc/fstab
 ok "Base system installed, fstab written"
 
@@ -332,7 +342,7 @@ EOF
 fi
 CHROOT
 
-arch-chroot /mnt env \
+run_step "Configuring the new system" arch-chroot /mnt env \
   TIMEZONE="$TIMEZONE" LOCALE="$LOCALE" KEYMAP="$KEYMAP" HOSTNAME_NEW="$HOSTNAME_NEW" \
   USERNAME="$USERNAME" DM="$DM" SWAP="$SWAP" NVIDIA="$NVIDIA" \
   BOOTLOADER_ID="$BOOTLOADER_ID" GRUB_TIMEOUT_SEC="$GRUB_TIMEOUT_SEC" \

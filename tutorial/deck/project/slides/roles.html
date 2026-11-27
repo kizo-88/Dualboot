@@ -1,0 +1,17 @@
+<section id="roles" class="alt" data-transition="fade">
+<p class="eyebrow">OVERVIEW</p>
+<h2>Who does what</h2>
+<table class="in" style="--i:0;font-size:26px">
+<tr class="head"><th style="width:17%">Step</th><th style="width:29%">You (by hand)</th><th style="width:30%">Script (runs commands)</th><th style="width:24%">Gemini (optional)</th></tr>
+<tr><td>Windows</td><td>Run prep.ps1, answer y/N</td><td>Checks, shrinks C:, ISO, USB</td><td>—</td></tr>
+<tr><td>BIOS</td><td>Secure Boot off, CSM off, AHCI</td><td>—</td><td>—</td></tr>
+<tr><td>Boot USB</td><td>F12, pick USB, pick ISO</td><td>—</td><td>—</td></tr>
+<tr><td>Live USB</td><td>Wi-Fi, API key, bootstrap.sh</td><td>Downloads the scripts</td><td>—</td></tr>
+<tr><td>Plan</td><td>Answer questions, read plan</td><td>Finds EFI and free space</td><td>Reviews: OK or STOP</td></tr>
+<tr><td>Install</td><td>Passwords, type yes</td><td>Partition, install, GRUB</td><td>—</td></tr>
+<tr><td>A step fails</td><td>Press y for each fix, retry</td><td>Stops safely, keeps log</td><td>Suggests fix commands</td></tr>
+<tr><td>Later</td><td>Pick Arch or Windows</td><td>repair.sh if needed</td><td>ai.sh solve "…"</td></tr>
+</table>
+<p class="body in" style="--i:1;margin-top:36px">Partitioning and formatting always follow the script’s fixed rules, never the AI.</p>
+<aside>You make every decision: the BIOS, the yes before installing, and a y for each command Gemini suggests. The scripts do the repetitive work. Gemini only reviews, explains and suggests.</aside>
+</section>

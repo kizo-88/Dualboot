@@ -1,7 +1,7 @@
 # Tutorials
 
-- **Video:** [`dualboot-tutorial.mp4`](dualboot-tutorial.mp4), about 3 minutes, 1080p, with captions (no voice).
-- **Slides:** the source of the 15-slide deck is in [`deck/project/`](deck/project/): `deck.json`, `deck.css` and one HTML file per slide.
+- **Video:** [`dualboot-tutorial.mp4`](dualboot-tutorial.mp4), about 3½ minutes, 1080p, with captions (no voice).
+- **Slides:** the source of the 17-slide deck is in [`deck/project/`](deck/project/): `deck.json`, `deck.css` and one HTML file per slide.
 
 ## Rebuild the video
 

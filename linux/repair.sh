@@ -11,6 +11,10 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 source "$SCRIPT_DIR/lib.sh"
 : "${BOOTLOADER_ID:=Arch}"
+AI_SH="$SCRIPT_DIR/ai.sh"   # used by run_step: Gemini suggests fixes if a step fails
+LOG=/tmp/dualboot-repair.log
+: >"$LOG"
+exec > >(tee -a "$LOG") 2>&1
 
 require_root
 require_uefi
@@ -67,8 +71,13 @@ if ! grep -qx 'GRUB_DISABLE_OS_PROBER=false' "$GRUB_DEFAULTS"; then
 fi
 
 info "Reinstalling GRUB and rebuilding the menu"
-in_root grub-install --target=x86_64-efi --efi-directory="$ESP_DIR" --bootloader-id="$BOOTLOADER_ID"
-in_root grub-mkconfig -o /boot/grub/grub.cfg
+if [[ -n $R ]]; then
+  export AI_CONTEXT="Running from the live USB. The Arch install is mounted at /mnt (EFI at /mnt$ESP_DIR). Run commands for it as: arch-chroot /mnt <command>."
+else
+  export AI_CONTEXT="Running inside the installed Arch system (EFI at $ESP_DIR). Nothing is mounted at /mnt."
+fi
+run_step "Installing GRUB" in_root grub-install --target=x86_64-efi --efi-directory="$ESP_DIR" --bootloader-id="$BOOTLOADER_ID"
+run_step "Building the GRUB menu" in_root grub-mkconfig -o /boot/grub/grub.cfg
 if grep -q "Windows Boot Manager" "$R/boot/grub/grub.cfg"; then
   ok "Windows is in the GRUB menu"
 else

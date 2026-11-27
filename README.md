@@ -2,16 +2,17 @@
 
 Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with an optional Gemini AI helper, plus the full manual guide below.
 
-New here? Watch the [video tutorial](tutorial/dualboot-tutorial.mp4) (3 min) first.
+New here? Watch the [video tutorial](tutorial/dualboot-tutorial.mp4) (3½ min) first.
 
 ## Automated setup
 
 ```
 Windows: prep.ps1  ──►  you: BIOS + boot menu  ──►  live USB: bootstrap.sh / install.sh  ──►  GRUB menu
                                                             │
-                                                  Gemini (optional, advice only)
+                                                  Gemini (optional)
                                                   • reviews the plan before anything is written
-                                                  • explains what went wrong if a step fails
+                                                  • if a step fails: suggests fix commands,
+                                                    each runs only after you press y, then retry
 ```
 
 | File | Runs on | What it does |
@@ -20,7 +21,7 @@ Windows: prep.ps1  ──►  you: BIOS + boot menu  ──►  live USB: bootst
 | [`linux/bootstrap.sh`](linux/bootstrap.sh) | Arch live USB | Downloads the scripts below and starts `install.sh` |
 | [`linux/install.sh`](linux/install.sh) | Arch live USB | Finds the Windows EFI partition and the free space, shows the plan, then partitions, installs Arch, GRUB + os-prober, NVIDIA (auto), zram, puts Arch first in boot order |
 | [`linux/repair.sh`](linux/repair.sh) | Live USB or installed Arch | Reinstalls GRUB, re-detects Windows, fixes the boot order (e.g. after a Windows update) |
-| [`linux/ai.sh`](linux/ai.sh) | Anywhere with `curl` + `python3` | Gemini API client: `review`, `explain`, `ask` |
+| [`linux/ai.sh`](linux/ai.sh) | Anywhere with `curl` + `python3` | Gemini helper: `review`, `fix`, `solve`, `ask`, `explain`, `check` (see [The Gemini helper](#the-gemini-helper)) |
 | [`linux/config.env.example`](linux/config.env.example) | — | Optional answers (hostname, user, timezone, desktop…) so the installer doesn't ask |
 
 ### Step 1: Windows
@@ -58,8 +59,43 @@ Fully hands-off start (Ethernet only): at the live USB's boot menu press `e` / `
 - It reuses the Windows EFI partition (mounted, **never formatted**) and checks that it has ≥ 10 MB free.
 - It backs up the partition table first (`/tmp/ptable-*.sfdisk`, also copied to `/root` on the new system).
 - Nothing is written until you type `yes`. `--dry-run` only prints the plan.
-- Gemini only gives **advice**. It never runs commands, and the script works the same without it.
-- Data sent to Gemini: disk layout, boot entries, the plan, and the log lines from a failed step. Never passwords.
+- Partitioning and formatting are done by the script's fixed rules, never by the AI.
+
+### Who does what
+
+| Step | You (by hand) | Script (runs commands) | Gemini (optional) |
+|---|---|---|---|
+| Windows prep | Run `prep.ps1`, answer y/N, type `ERASE` | Checks, Fast Startup off, shrink C:, ISO, USB | — |
+| BIOS | Secure Boot off, CSM off, AHCI | — | — |
+| Boot USB | F12, pick USB, pick ISO in Ventoy | — | — |
+| Live USB | Wi-Fi, `export GEMINI_API_KEY`, run `bootstrap.sh` | Downloads the scripts | — |
+| Plan | Answer name / user / time zone, read the plan | Finds EFI + free space, builds the plan | Reviews it: OK or STOP |
+| Install | Type passwords, type `yes` | Partition, format, pacstrap, GRUB, boot order | — |
+| A step fails | Press **y** for each fix you want, then retry | Stops safely, keeps the log | Explains + suggests fix commands |
+| After install | Reboot, pick Arch or Windows | Adds Windows to GRUB if needed | `ai.sh solve "…"` for later problems |
+
+### The Gemini helper
+
+Set `export GEMINI_API_KEY=...` (free key: https://aistudio.google.com/apikey) in the same terminal before running the scripts. Without a key everything works the same, just without AI.
+
+**What it does**
+
+- **Plan review:** before anything is written, it answers OK or STOP about the plan.
+- **Fix mode:** when a step fails (keyring, packages, network, GRUB), it explains the cause and suggests up to 5 commands. Each command is shown first and runs **only if you press `y`** (`n` skips it, `q` stops). It can then read the results and suggest a next step (up to 3 rounds). After that you choose whether to retry the step. Steps that download or configure (keyring, pacstrap, chroot setup, GRUB) retry in place without starting over.
+- **Any problem later:** `bash linux/ai.sh solve "no Wi-Fi after first boot"` sends a short system summary and goes through the same suggest → you approve → run flow.
+- **Questions:** `bash linux/ai.sh ask "…"` only answers and never runs anything.
+
+**Safety check.** Every suggested command is checked before you're even asked, and blocked commands are never run:
+
+- Only these programs are allowed: disk/system info (`lsblk`, `blkid`, `findmnt`, `df`, `ls`, `cat`, `journalctl`, `dmesg`…), network (`ip`, `ping`, `iwctl`, `nmcli`, `systemctl`…), packages (`pacman`, `pacman-key`, `reflector`), boot (`efibootmgr`, `grub-install`, `grub-mkconfig`, `mkinitcpio`, `os-prober`, `mount`, `umount`). `arch-chroot /mnt <one of these>` is allowed too.
+- Always blocked: anything that partitions, formats or wipes (`mkfs`, `fdisk`, `parted`, `dd`, `wipefs`…), deletes or edits files (`rm`, `mv`, `sed`, `>` redirects), reboots, changes passwords, downloads (`curl`, `wget`), runs hidden code (`$(…)`, backticks, `eval`, pipes into a shell), removes packages, or creates/deletes UEFI boot entries.
+- File-writing tools may only write their normal file: `grub-mkconfig` → `/boot/grub/grub.cfg`, `reflector` → `/etc/pacman.d/mirrorlist`; nothing may write into the Windows or fallback EFI folders.
+- Test it yourself: `bash linux/ai.sh check "mkfs.ext4 /dev/sda1"` → `BLOCKED: …`
+
+**Settings and privacy**
+
+- `export AI_RUN=0` makes it advice only: commands are shown but never offered to run.
+- Data sent to Gemini: disk layout, boot entries, the plan, the last 80 log lines of a failed step, and the output of commands you approved. Never passwords.
 - Model: `gemini-flash-latest` by default; change it with `export GEMINI_MODEL=...`.
 
 ### Fix boot later
