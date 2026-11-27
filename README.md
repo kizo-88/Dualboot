@@ -1,4 +1,81 @@
-# Arch Linux + Windows Dual Boot (UEFI) — Full Guide
+# Arch Linux + Windows Dual Boot (UEFI)
+
+Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with an optional Gemini AI helper, plus the full manual guide below.
+
+## Automated setup
+
+```
+Windows: prep.ps1  ──►  you: BIOS + boot menu  ──►  live USB: bootstrap.sh / install.sh  ──►  GRUB menu
+                                                            │
+                                                  Gemini (optional, advice only)
+                                                  • reviews the plan before anything is written
+                                                  • explains what went wrong if a step fails
+```
+
+| File | Runs on | What it does |
+|---|---|---|
+| [`windows/prep.ps1`](windows/prep.ps1) | Windows (admin) | Checks UEFI / Secure Boot / BitLocker / RAID, turns off Fast Startup, sets UTC clock, shrinks C:, downloads + verifies the Arch ISO, makes a Ventoy USB, reboots to BIOS |
+| [`linux/bootstrap.sh`](linux/bootstrap.sh) | Arch live USB | Downloads the scripts below and starts `install.sh` |
+| [`linux/install.sh`](linux/install.sh) | Arch live USB | Finds the Windows EFI partition and the free space, shows the plan, then partitions, installs Arch, GRUB + os-prober, NVIDIA (auto), zram, puts Arch first in boot order |
+| [`linux/repair.sh`](linux/repair.sh) | Live USB or installed Arch | Reinstalls GRUB, re-detects Windows, fixes the boot order (e.g. after a Windows update) |
+| [`linux/ai.sh`](linux/ai.sh) | Anywhere with `curl` + `python3` | Gemini API client: `review`, `explain`, `ask` |
+| [`linux/config.env.example`](linux/config.env.example) | — | Optional answers (hostname, user, timezone, desktop…) so the installer doesn't ask |
+
+### Step 1: Windows
+
+Open **PowerShell as Administrator** in this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\windows\prep.ps1 -DryRun        # shows what it would do
+powershell -ExecutionPolicy Bypass -File .\windows\prep.ps1 -ShrinkGB 120  # does it, asking at each step
+```
+
+Options: `-ShrinkGB N`, `-UsbDiskNumber N`, `-SkipShrink`, `-SkipDownload`, `-SkipUsb`, `-DownloadDir PATH`.
+It asks before every change, and you must type `ERASE` before it wipes the USB.
+
+### Step 2: BIOS (by hand; no script can do this part)
+
+UEFI only (CSM off) · Secure Boot **off** · storage **AHCI** · Fast Boot off · then pick the USB in the boot menu (F8 / F11 / F12 / Esc). Details in [§3](#3-bios--uefi-firmware-settings).
+
+### Step 3: Arch live USB
+
+```bash
+iwctl                       # Wi-Fi only:  station wlan0 connect "WIFI_NAME"  then  exit
+export GEMINI_API_KEY=...   # optional, free key: https://aistudio.google.com/apikey
+curl -fsSLO https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh
+bash bootstrap.sh --dry-run # shows the plan, changes nothing
+bash bootstrap.sh           # installs; you must type "yes" first
+```
+
+Fully hands-off start (Ethernet only): at the live USB's boot menu press `e` / `Tab` and add
+`script=https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh` to the kernel line.
+
+### Safety rules built into the installer
+
+- It only creates a **new** partition inside unallocated space. It never deletes, resizes or formats any existing partition.
+- It reuses the Windows EFI partition (mounted, **never formatted**) and checks that it has ≥ 10 MB free.
+- It backs up the partition table first (`/tmp/ptable-*.sfdisk`, also copied to `/root` on the new system).
+- Nothing is written until you type `yes`. `--dry-run` only prints the plan.
+- Gemini only gives **advice**. It never runs commands, and the script works the same without it.
+- Data sent to Gemini: disk layout, boot entries, the plan, and the log lines from a failed step. Never passwords.
+- Model: `gemini-flash-latest` by default; change it with `export GEMINI_MODEL=...`.
+
+### Fix boot later
+
+Windows Update put Windows first, or GRUB is broken:
+
+```bash
+# from inside Arch
+sudo bash linux/repair.sh
+
+# from the live USB
+curl -fsSLO https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh
+bash bootstrap.sh repair
+```
+
+---
+
+# Manual guide
 
 This guide matches the layout already on this PC:
 
