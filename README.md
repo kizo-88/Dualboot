@@ -1,1 +1,330 @@
-# Dualboot
+# Arch Linux + Windows Dual Boot (UEFI) — Full Guide
+
+This guide matches the layout already on this PC:
+
+| Disk | Partition | Size | What it is |
+|---|---|---|---|
+| nvme0n1 | p1 | 128M | Microsoft reserved (don't touch) |
+| nvme0n1 | p2 | 300M | **EFI System Partition (ESP)**, shared by Windows + Arch, mounted at `/boot/efi` |
+| nvme0n1 | p3 | 792G | Windows C: (NTFS) |
+| nvme0n1 | p4, p5 | 0.9G + 17.8G | Windows recovery |
+| nvme0n1 | p6 | 120G | **Arch root `/` (ext4)** |
+| sda | p1, p2 | 465G | Windows Storage Spaces (**don't touch**) |
+
+Bootloader: GRUB 2 (`\EFI\ARCH\grubx64.efi`), os-prober on, Secure Boot off.
+
+---
+
+## 1. What to download
+
+| Item | Where | Why |
+|---|---|---|
+| Arch ISO (`archlinux-YYYY.MM.DD-x86_64.iso`) | https://archlinux.org/download/ (pick a mirror) | The installer |
+| `sha256sums.txt` / `.sig` | Same page | Check the ISO isn't corrupted |
+| USB writer: **Rufus** (Windows) or **Ventoy** or **balenaEtcher** | rufus.ie / ventoy.net / etcher.balena.io | Make the bootable USB |
+| USB stick ≥ 2 GB | — | Gets wiped |
+| (Optional) NVIDIA / Wi-Fi drivers | Installed later with `pacman`, no download needed | — |
+
+Check the ISO on Windows (PowerShell):
+
+```powershell
+Get-FileHash .\archlinux-*.iso -Algorithm SHA256
+```
+
+Compare against `sha256sums.txt`. On Linux: `sha256sum archlinux-*.iso`.
+
+**Rufus settings:** Partition scheme **GPT**, target **UEFI (non-CSM)**, write in **DD mode** if it asks.
+
+Writing USB from Linux instead (replace `sdX` with the USB, check with `lsblk` — wrong disk = data gone):
+
+```bash
+sudo dd if=archlinux-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+---
+
+## 2. Prepare Windows (do this first)
+
+1. **Back up** anything important.
+2. **BitLocker:** if C: is encrypted, save the recovery key (aka.ms/myrecoverykey) or suspend it: `manage-bde -protectors -disable C:` (admin cmd). Changing boot entries can trigger the recovery prompt.
+3. **Turn off Fast Startup** (otherwise NTFS stays locked/hibernated and Linux can't safely touch it):
+   Control Panel → Power Options → *Choose what the power buttons do* → *Change settings that are currently unavailable* → untick **Turn on fast startup**.
+   Or admin cmd: `powercfg /h off`
+4. **Shrink C: to make free space:**
+   `Win+X` → **Disk Management** → right-click C: → **Shrink Volume** → enter size in MB (e.g. `122880` = 120 GB). Leave it **Unallocated** — don't format it.
+5. **Check the ESP size.** Here it's 300 MB — fine for GRUB because Linux kernels live in `/boot` on the root partition, not on the ESP. (If you use systemd-boot instead, kernels go on the ESP and 300 MB gets tight; then you'd want ≥ 1 GB.)
+
+---
+
+## 3. BIOS / UEFI firmware settings
+
+Enter setup: reboot and spam **F2 / Del** (ASUS/MSI/Gigabyte), **F10** (HP), **F1** (Lenovo), or from Windows: Settings → System → Recovery → **Advanced startup → Restart now → Troubleshoot → Advanced options → UEFI Firmware Settings**.
+
+From Linux you can also do: `systemctl reboot --firmware-setup`
+
+| Setting | Set to | Notes |
+|---|---|---|
+| Boot Mode | **UEFI** | Not "Legacy" / "Legacy+UEFI" |
+| CSM (Compatibility Support Module) | **Disabled** | Forces pure UEFI |
+| Secure Boot | **Disabled** | Arch ISO isn't signed. Can be re-enabled later with `sbctl` (see §9) |
+| SATA / Storage mode | **AHCI** | If it's **RAID / Intel RST / VMD**, Linux won't see the NVMe. Switching needs Windows prepared first (boot Windows to Safe Mode once: `bcdedit /set {current} safeboot minimal`, switch to AHCI, boot, then `bcdedit /deletevalue {current} safeboot`) |
+| Fast Boot (firmware) | **Disabled** | So USB is detected and you can reach the boot menu |
+| Boot order | USB first (for install), later **Arch/GRUB** first | Or use one-time boot menu: **F8 / F11 / F12 / Esc** |
+| TPM / fTPM / PTT | Leave on | Windows 11 needs it |
+
+Save & exit (usually **F10**), boot the USB, choose **"Arch Linux install medium (x86_64, UEFI)"**.
+
+---
+
+## 4. Install Arch (live USB)
+
+### 4.1 Basics
+
+```bash
+# confirm UEFI mode — must print 64 (or 32)
+cat /sys/firmware/efi/fw_platform_size
+
+# keyboard layout (default US); list: localectl list-keymaps
+loadkeys us
+
+# internet — Ethernet works automatically. Wi-Fi:
+iwctl
+#   device list
+#   station wlan0 scan
+#   station wlan0 get-networks
+#   station wlan0 connect "WIFI_NAME"
+#   exit
+ping -c 3 archlinux.org
+
+timedatectl set-ntp true
+```
+
+### 4.2 Partition — use the unallocated space only
+
+```bash
+lsblk -f          # identify disks. Here: nvme0n1 = Windows+Arch disk
+cfdisk /dev/nvme0n1
+```
+
+In `cfdisk`: select **Free space** → **New** → size (e.g. `120G` or all) → **Type: Linux filesystem** → **Write** → type `yes` → **Quit**.
+Do **not** delete or create a new EFI partition — reuse the Windows one (`nvme0n1p2`).
+
+Optional swap: make a second partition of type "Linux swap", or use a swapfile / zram later (simpler).
+
+### 4.3 Format and mount
+
+```bash
+mkfs.ext4 /dev/nvme0n1p6          # NEW Linux partition only!
+mount /dev/nvme0n1p6 /mnt
+
+mkdir -p /mnt/boot/efi
+mount /dev/nvme0n1p2 /mnt/boot/efi   # existing Windows ESP — DO NOT format it
+```
+
+### 4.4 Install base system
+
+```bash
+pacstrap -K /mnt base linux linux-firmware intel-ucode \
+  base-devel networkmanager sudo nano vim git \
+  grub efibootmgr os-prober ntfs-3g dosfstools mtools
+# AMD CPU: use amd-ucode instead of intel-ucode
+
+genfstab -U /mnt >> /mnt/etc/fstab
+cat /mnt/etc/fstab     # check / and /boot/efi are listed
+```
+
+### 4.5 Configure inside the new system
+
+```bash
+arch-chroot /mnt
+
+# time zone (example) + clock
+ln -sf /usr/share/zoneinfo/Asia/Kuala_Lumpur /etc/localtime
+hwclock --systohc
+
+# locale
+sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+locale-gen
+echo "LANG=en_US.UTF-8" > /etc/locale.conf
+echo "KEYMAP=us" > /etc/vconsole.conf
+
+# hostname
+echo "archpc" > /etc/hostname
+
+# passwords + user
+passwd
+useradd -m -G wheel -s /bin/bash yourname
+passwd yourname
+EDITOR=nano visudo        # uncomment:  %wheel ALL=(ALL:ALL) ALL
+
+systemctl enable NetworkManager
+```
+
+### 4.6 Install GRUB with Windows detection
+
+```bash
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch
+
+# enable os-prober so Windows appears in the menu
+nano /etc/default/grub
+```
+
+Set these lines in `/etc/default/grub`:
+
+```
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=10
+GRUB_TIMEOUT_STYLE=menu
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet"
+GRUB_DISABLE_OS_PROBER=false
+# optional: remember last chosen OS
+#GRUB_DEFAULT=saved
+#GRUB_SAVEDEFAULT=true
+```
+
+```bash
+grub-mkconfig -o /boot/grub/grub.cfg
+# should print: "Found Windows Boot Manager on /dev/nvme0n1p2@/EFI/Microsoft/Boot/bootmgfw.efi"
+# (inside chroot it sometimes misses Windows — just re-run this after first boot)
+
+exit
+umount -R /mnt
+reboot      # pull the USB out
+```
+
+---
+
+## 5. UEFI boot entries (efibootmgr)
+
+```bash
+efibootmgr                          # list entries + BootOrder
+sudo efibootmgr -o 0002,0000        # Arch first, then Windows (use your numbers)
+sudo efibootmgr -n 0000             # boot Windows ONCE next reboot
+sudo efibootmgr -t 3                # firmware menu timeout (seconds)
+
+# re-create the Arch entry if firmware/Windows deleted it
+sudo efibootmgr --create --disk /dev/nvme0n1 --part 2 \
+  --label "Arch" --loader '\EFI\Arch\grubx64.efi'
+
+# delete a dead entry
+sudo efibootmgr -b 000X -B
+```
+
+Current state on this PC: `BootOrder: 0002 (Arch), 0000 (Windows Boot Manager)` ✓
+
+---
+
+## 6. After first boot
+
+```bash
+sudo pacman -Syu
+sudo grub-mkconfig -o /boot/grub/grub.cfg     # re-detect Windows
+
+# desktop (pick one)
+sudo pacman -S plasma-meta sddm konsole dolphin && sudo systemctl enable sddm
+# or
+sudo pacman -S gnome gdm && sudo systemctl enable gdm
+
+# NVIDIA (RTX 20xx and newer)
+sudo pacman -S nvidia-open nvidia-utils lib32-nvidia-utils   # lib32 needs [multilib] in /etc/pacman.conf
+# then add  nvidia_drm.modeset=1  to GRUB_CMDLINE_LINUX_DEFAULT and run grub-mkconfig
+
+# audio, bluetooth
+sudo pacman -S pipewire pipewire-pulse wireplumber bluez bluez-utils
+sudo systemctl enable --now bluetooth
+
+# AUR helper (yay)
+git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
+```
+
+### Fix Windows clock being wrong after using Linux
+
+Linux stores hardware clock in UTC, Windows in local time. Easiest fix — make Windows use UTC (admin cmd in Windows):
+
+```cmd
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
+```
+
+(Alternative on Linux side: `sudo timedatectl set-local-rtc 1`, not recommended.)
+
+### Access Windows drive from Arch
+
+```bash
+sudo mkdir -p /mnt/windows
+sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/windows        # read-write (kernel driver)
+# fails with "hibernated" → Fast Startup is still on in Windows
+```
+
+Auto-mount (add to `/etc/fstab`; get UUID with `lsblk -f`):
+
+```
+UUID=XXXXXXXXXXXXXXXX  /mnt/windows  ntfs3  rw,uid=1000,gid=1000,nofail  0 0
+```
+
+The `sda` Storage Spaces disk can't be mounted from Linux — leave it alone.
+
+---
+
+## 7. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Boots straight to Windows, no GRUB | Windows Update reset boot order → `sudo efibootmgr -o <Arch>,<Windows>` or fix in BIOS boot order. If Arch entry vanished, recreate it (§5) |
+| GRUB shows no Windows entry | `GRUB_DISABLE_OS_PROBER=false`, `os-prober` + `ntfs-3g` installed, then `sudo grub-mkconfig -o /boot/grub/grub.cfg` |
+| GRUB broken / "grub rescue>" | Boot live USB, then repair (below) |
+| USB not booting | Secure Boot still on, CSM on, or USB written in wrong mode |
+| NVMe not visible in installer | SATA mode is RAID/RST/VMD → AHCI (see §3) |
+| BitLocker recovery screen | Enter recovery key; then suspend/resume BitLocker in Windows |
+| Black screen with NVIDIA | At GRUB press `e`, add `nomodeset` to the `linux` line, boot, install drivers |
+
+**Repair GRUB from live USB:**
+
+```bash
+mount /dev/nvme0n1p6 /mnt
+mount /dev/nvme0n1p2 /mnt/boot/efi
+arch-chroot /mnt
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch
+grub-mkconfig -o /boot/grub/grub.cfg
+exit && umount -R /mnt && reboot
+```
+
+---
+
+## 8. Removing Arch later (go back to Windows only)
+
+1. `sudo efibootmgr -o 0000` (Windows first), reboot into Windows.
+2. Admin cmd: `diskpart` → `list disk` → `select disk 0` → `list vol` → assign letter to the EFI (FAT32) vol: `select vol N` → `assign letter=Z` → exit, then `rmdir /s Z:\EFI\Arch`.
+3. Disk Management → delete the Linux partition → extend C:.
+4. `bcdedit /enum firmware` to confirm, or remove the dead entry from BIOS.
+
+---
+
+## 9. (Optional) Re-enable Secure Boot with your own keys
+
+```bash
+sudo pacman -S sbctl
+sbctl status                 # firmware must be in "Setup Mode" (clear keys in BIOS first)
+sudo grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch \
+  --modules="tpm" --disable-shim-lock
+sudo sbctl create-keys
+sudo sbctl enroll-keys -m    # -m keeps Microsoft keys so Windows still boots
+sudo sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi
+sudo sbctl sign -s /boot/vmlinuz-linux
+sudo sbctl verify
+```
+
+Reboot → enable Secure Boot in BIOS. `sbctl` re-signs automatically on kernel updates via its pacman hook.
+
+---
+
+## Quick reference
+
+```
+Check UEFI:        cat /sys/firmware/efi/fw_platform_size
+Disks:             lsblk -f
+Boot entries:      efibootmgr
+Regenerate menu:   sudo grub-mkconfig -o /boot/grub/grub.cfg
+Go to BIOS:        systemctl reboot --firmware-setup
+Boot Windows once: sudo efibootmgr -n 0000 && reboot
+Update system:     sudo pacman -Syu
+```
