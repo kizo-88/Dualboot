@@ -1,4 +1,32 @@
-# Arch Linux + Windows Dual Boot (UEFI)
+<!-- dotart-readme -->
+<div align="center">
+
+```
+⣿⣿⣿⣿⣷⣶⣄⠀⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⠀⠀⣼⣿⣿⡆⠀⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣷⣦⡀⠀⠀⢠⣶⣿⣿⣿⣷⣄⠀⠀⠀⣠⣾⣿⣿⣿⣦⡀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⠀⠀⠈⢻⣿⡆⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⠀⢠⣿⡏⣿⣷⠀⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⡇⠀⠀⢸⣿⡷⠀⠀⣿⣿⠁⠀⠀⢻⣿⡆⠀⢰⣿⡟⠀⠀⠈⣿⣿⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀
+⣿⣿⠀⠀⠀⢸⣿⡇⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⠀⣼⣿⠃⢸⣿⡆⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣧⣤⣤⣾⡟⠃⠀⠀⣿⣿⠀⠀⠀⢸⣿⡇⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀
+⣿⣿⠀⠀⠀⢸⣿⡇⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⢠⣿⣿⣀⣈⣿⣷⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⡏⠉⠉⠻⣿⣦⠀⠀⣿⣿⠀⠀⠀⢸⣿⡇⠀⢸⣿⡇⠀⠀⠀⣿⣿⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀
+⣿⣿⠀⠀⢀⣼⣿⠇⠀⢸⣿⣇⠀⠀⢠⣿⡿⠀⠀⣼⣿⠟⠛⠛⢻⣿⡆⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⡇⠀⠀⢀⣿⣿⠀⠀⣿⣿⡀⠀⠀⣼⣿⠇⠀⠸⣿⣧⠀⠀⢀⣿⣿⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀
+⣿⣿⣿⣿⡿⠿⠋⠀⠀⠀⠻⢿⣿⣿⣿⠟⠁⠀⢠⣿⡿⠀⠀⠀⠈⣿⣷⠀⠀⢸⣿⣿⣿⣿⣿⣿⡇⠀⢸⣿⣿⣿⣿⡿⠟⠁⠀⠀⠘⠿⣿⣿⣿⡿⠋⠀⠀⠀⠙⢿⣿⣿⣿⠟⠁⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀
+```
+
+**Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with an optional Gemini AI helper, plus the full manual guide below.**
+
+```
+● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ● ○ ○ ●
+```
+
+</div>
+
+## ● At a glance
+
+| | |
+|---|---|
+| **Repo** | [kizo-88/Dualboot](https://github.com/kizo-88/Dualboot) |
+
+---
+
+## ○ Full documentation
 
 Scripts that set up an Arch Linux + Windows dual boot almost by themselves, with an optional Gemini AI helper, plus the full manual guide below.
 
