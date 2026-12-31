@@ -202,7 +202,7 @@ aside { display: none; }
 </div>
 <p class="body in" style="--i:2;margin-top:40px">No Windows entry yet? It’s added on its own at the first boot, or run sudo grub-mkconfig -o /boot/grub/grub.cfg.</p>
 <aside>GRUB shows for 10 seconds and then starts Arch. Pick Windows Boot Manager to go to Windows. If you set DESKTOP=kde or gnome in config.env, the desktop is already installed.</aside>
-<div class="bar" style="width:1371px"></div><div class="cap"><p>Remove the USB and reboot. GRUB lets you choose Arch Linux or Windows each time.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];

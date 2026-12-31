@@ -195,7 +195,7 @@ aside { display: none; }
 </div>
 <p class="body in" style="--i:1;margin-top:36px">Up to 3 rounds of suggest, approve, run. The step then retries in place. Later problems: ai.sh solve "no Wi-Fi".</p>
 <aside>Each suggested command passes a safety check first. Anything that partitions, formats, deletes, reboots, changes passwords or downloads is blocked and never runs, even if you would press y. Set AI_RUN=0 to see suggestions without being offered to run them.</aside>
-<div class="bar" style="width:1280px"></div><div class="cap"><p>When a step fails, Gemini suggests fix commands. Safe ones wait for your y; dangerous ones are blocked. Then retry.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];

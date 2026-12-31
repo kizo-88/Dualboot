@@ -191,10 +191,10 @@ aside { display: none; }
 <tr><td>INACCESSIBLE_BOOT_DEVICE after AHCI</td><td>Safe Mode trick with bcdedit (part E)</td></tr>
 <tr><td>Not booted in UEFI mode</td><td>CSM off; pick the “UEFI:” USB entry</td></tr>
 <tr><td>Temporary failure in name resolution</td><td>Cable, or iwctl → station wlan0 connect</td></tr>
-<tr><td>curl: (22) … error: 404</td><td>Repo private: make public, or use linux/ from USB</td></tr>
+<tr><td>curl: (22) … error: 404</td><td>Check the URL; private fork: use linux/ from USB</td></tr>
 </table>
 <aside>These are the errors most people hit before the installer even starts. Part O of the tutorial has more, grouped by stage.</aside>
-<div class="bar" style="width:1737px"></div><div class="cap"><p>Before the install, most errors come from PowerShell rules, BIOS settings, boot mode or the network.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];

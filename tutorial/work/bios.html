@@ -193,7 +193,7 @@ aside { display: none; }
 </table>
 <p class="body in" style="--i:1;margin-top:40px">Open it with F2 / Del / F10 / F1 at power-on, or from Windows: shutdown /r /fw. Save with F10.</p>
 <aside>No script can change these safely, so this is the one step you do by hand. If the disk is in RAID or VMD mode, follow the Safe Mode trick that prep.ps1 prints before switching to AHCI, or Windows won't boot.</aside>
-<div class="bar" style="width:640px"></div><div class="cap"><p>Next, the one manual step. In the BIOS set UEFI only, Secure Boot off, CSM off and AHCI storage mode.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];

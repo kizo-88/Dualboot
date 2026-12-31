@@ -190,11 +190,11 @@ aside { display: none; }
 <tr><td>Partition type check failed on letter case</td><td>Comparison now ignores upper / lower case</td></tr>
 <tr><td>Sizes said “GB” but were GiB</td><td>Shown as GiB / MiB, rounded to nearest</td></tr>
 <tr><td>AI filter blocked grub-install, pacman -S</td><td>Allowlist of tools + rules on where each may write</td></tr>
-<tr><td>bootstrap.sh download gave 404</td><td>Repo is private: make it public or copy linux/ to the USB</td></tr>
+<tr><td>bootstrap.sh download gave 404</td><td>Repo was private: made it public, link works now</td></tr>
 <tr><td>apt: command not found · yay needs less</td><td>Arch uses pacman -Syu · pacman -S less</td></tr>
 </table>
 <aside>Every one of these is already fixed in the scripts. Part N of TUTORIAL.md has the full list, including the duplicate GRUB_TIMEOUT line and the video rendering fix.</aside>
-<div class="bar" style="width:1646px"></div><div class="cap"><p>These problems came up while building and testing the project. Each one is already fixed in the scripts.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];

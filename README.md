@@ -36,7 +36,8 @@ New here? Start with one of these:
 |---|---|
 | [**A–Z tutorial**](TUTORIAL.md) | Every step from downloads to first boot, the problems we found while building this and how we fixed them, and the errors you may hit with their solutions |
 | [**Word document**](tutorial/Dualboot-AZ-Tutorial.docx) | The same A–Z tutorial as a .docx, with the slide images, for printing or offline reading |
-| [**Video**](tutorial/dualboot-tutorial.mp4) | About 4 minutes, 1080p, captions, no voice |
+| [**Screen video**](tutorial/dualboot-tutorial.mp4) | About 2½ minutes: every screen you will see (Windows, BIOS, boot menu, Arch terminal, GRUB), with captions and key presses |
+| [Slide video](tutorial/dualboot-slides.mp4) | The older 4-minute version made from the slides |
 | [**Slides**](#slides) | 21 slides, shown below as images |
 
 ## Slides

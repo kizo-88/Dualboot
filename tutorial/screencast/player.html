@@ -1,0 +1,360 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Screen-recording style walkthrough. render(t) draws the frame at t seconds (render.py drives it). */
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0B1422;font-family:'IBM Plex Sans',Arial,sans-serif}
+#frame{position:absolute;left:106px;top:0;width:1920px;height:1080px;transform:scale(.8896);transform-origin:0 0;overflow:hidden;background:#000}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none}
+#band{position:absolute;left:0;right:0;top:961px;bottom:0;display:flex;align-items:center;padding:0 40px;gap:28px;box-sizing:border-box}
+#step{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:#0F1B2D;background:#1793D1;border-radius:40px;padding:8px 22px;white-space:nowrap}
+#cap{flex:1;font-size:31px;line-height:1.25;color:#E6EDF3}
+#cap b{color:#E8833A}
+#key{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:#0F1B2D;background:#F4F1EA;border-radius:10px;padding:6px 18px;box-shadow:0 4px 0 #A9BBD0;white-space:nowrap}
+#fast{position:absolute;right:150px;top:24px;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;background:#E8833A;color:#0F1B2D;border-radius:10px;padding:8px 18px}
+.hide{display:none!important}
+
+/* terminals */
+.term{font-family:'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-all}
+.g{color:#7BD88F}.b{color:#61AFEF;font-weight:700}.y{color:#E5C07B}.r{color:#FF6B6B}.d{color:#8597B0}.w{color:#fff;font-weight:700}.c{color:#56D4F0}.o{color:#E8833A}
+.hl{background:rgba(232,131,58,.28);outline:3px solid #E8833A;border-radius:4px;display:inline-block;width:100%}
+.cur{background:#E6EDF3;color:#000}
+.tty{position:absolute;inset:0;background:#0A0A0A;color:#D8DEE6;font-size:28px;line-height:1.32;padding:22px 30px;box-sizing:border-box}
+.bar{display:inline-block;width:620px;height:20px;border:2px solid #7BD88F;vertical-align:middle;position:relative;margin:0 12px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#7BD88F}
+
+/* windows desktop */
+.desk{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 110%,#3FA9E0 0%,#1564A8 35%,#0B2E5E 70%,#071B38 100%)}
+.task{position:absolute;left:0;right:0;bottom:0;height:60px;background:rgba(20,28,40,.88);display:flex;align-items:center;justify-content:center;gap:14px}
+.task i{width:40px;height:40px;border-radius:8px;background:#55657A;display:block}
+.task i.st{background:linear-gradient(135deg,#3FA9E0,#1793D1)}
+.task i.ps{background:#2B4C8C}
+.clock{position:absolute;right:24px;bottom:12px;color:#fff;font-size:20px;text-align:right;line-height:1.1}
+.start{position:absolute;left:560px;bottom:76px;width:800px;height:640px;background:rgba(36,44,58,.97);border-radius:14px;padding:28px;box-sizing:border-box;color:#fff}
+.search{background:#1A2230;border:2px solid #1793D1;border-radius:24px;padding:12px 22px;font-size:24px}
+.res{display:flex;gap:28px;margin-top:26px}
+.res .best{flex:1;background:#2E3A4D;border-radius:10px;padding:22px;font-size:24px}
+.res .acts{flex:1;font-size:24px;display:flex;flex-direction:column;gap:6px}
+.res .acts div{padding:12px 16px;border-radius:8px}
+.res .acts .on{background:#3D4C63}
+.win{position:absolute;left:120px;top:40px;width:1680px;height:900px;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.win .tb{height:42px;background:#1F1F1F;color:#fff;font-size:19px;display:flex;align-items:center;padding-left:16px}
+.win .tb span{margin-left:auto;letter-spacing:28px;padding-right:6px;color:#bbb}
+.win .body{position:absolute;top:42px;left:0;right:0;bottom:0;background:#012456;color:#EEEDF0;font-size:26px;line-height:1.34;padding:14px 20px;box-sizing:border-box;overflow:hidden}
+.mouse{position:absolute;width:30px;height:44px}
+
+/* BIOS */
+.bios{position:absolute;inset:0;background:#14223A;color:#DCE4EE;font-family:'IBM Plex Sans',Arial,sans-serif}
+.bios .hd{height:90px;background:#0C1628;display:flex;align-items:center;padding:0 48px;font-size:30px;font-weight:700;letter-spacing:2px}
+.bios .hd span{margin-left:auto;font-size:22px;font-weight:400;color:#8597B0;letter-spacing:0}
+.bios .tabs{display:flex;gap:6px;padding:0 48px;background:#0C1628}
+.bios .tabs div{padding:14px 34px;font-size:24px;color:#8597B0;border-radius:10px 10px 0 0}
+.bios .tabs .on{background:#14223A;color:#fff;font-weight:700}
+.bios .list{position:absolute;left:48px;top:200px;width:1180px}
+.bios .row{display:flex;font-size:28px;padding:14px 22px;border-radius:8px}
+.bios .row .v{margin-left:auto;font-family:'JetBrains Mono',monospace;color:#7BD88F}
+.bios .row .v.bad{color:#E5C07B}
+.bios .row.sel{background:#1793D1;color:#0F1B2D}.bios .row.sel .v{color:#0F1B2D;font-weight:700}
+.bios .help{position:absolute;right:48px;top:200px;width:520px;font-size:24px;line-height:1.45;color:#A9BBD0;border-left:2px solid #2A3B57;padding-left:32px}
+.bios .keys{position:absolute;left:48px;bottom:36px;font-family:'JetBrains Mono',monospace;font-size:22px;color:#8597B0}
+.dlg{position:absolute;left:660px;top:380px;width:600px;background:#0C1628;border:3px solid #1793D1;border-radius:12px;padding:36px;font-size:28px;text-align:center}
+.dlg .btns{display:flex;justify-content:center;gap:30px;margin-top:30px}
+.dlg .btns div{padding:10px 36px;border-radius:8px;background:#2A3B57}.dlg .btns .on{background:#1793D1;color:#0F1B2D;font-weight:700}
+
+/* menus */
+.blk{position:absolute;inset:0;background:#000;color:#D8DEE6}
+.bm{position:absolute;left:560px;top:300px;width:800px;border:3px solid #A9BBD0;padding:26px;font-family:'JetBrains Mono',monospace;font-size:26px;background:#101010}
+.bm .t{margin-bottom:18px;color:#fff}
+.bm div.i{padding:8px 14px}.bm div.i.on{background:#D8DEE6;color:#000}
+.vt{position:absolute;inset:0;background:#0E1A12;color:#CFE8D4;font-family:'JetBrains Mono',monospace}
+.vt .top{text-align:center;font-size:30px;padding-top:60px;color:#7BD88F;font-weight:700}
+.vt .lst{position:absolute;left:300px;right:300px;top:200px;font-size:26px}
+.vt .lst div{padding:10px 18px;display:flex}.vt .lst div span{margin-left:auto}
+.vt .lst .on{background:#2F6B3E;color:#fff}
+.vt .ft{position:absolute;bottom:40px;width:100%;text-align:center;font-size:22px;color:#7FA88A}
+.grub{position:absolute;left:240px;right:240px;top:180px;height:520px;border:2px solid #C8C8C8;padding:18px;font-family:'JetBrains Mono',monospace;font-size:27px;color:#C8C8C8}
+.grub div{padding:4px 12px}.grub .on{background:#C8C8C8;color:#000}
+.gh{position:absolute;left:240px;right:240px;top:770px;font-family:'JetBrains Mono',monospace;font-size:22px;color:#A0A0A0;text-align:center;line-height:1.5}
+.gt{position:absolute;top:110px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;font-size:26px;color:#C8C8C8}
+
+/* KDE-like login + desktop */
+.kde{position:absolute;inset:0;background:linear-gradient(160deg,#1D2B44 0%,#2B5D8C 55%,#1793D1 100%)}
+.login{position:absolute;left:760px;top:330px;width:400px;text-align:center;color:#fff}
+.login .av{width:140px;height:140px;border-radius:50%;background:#E8833A;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:700;color:#0F1B2D}
+.login .nm{font-size:34px;margin-bottom:22px}
+.login .pw{background:rgba(255,255,255,.15);border-radius:8px;padding:14px;font-size:30px;letter-spacing:6px;min-height:40px}
+.panel{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(15,27,45,.92)}
+.kwin{position:absolute;left:220px;top:90px;width:1480px;height:780px;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.kwin .tb{height:40px;background:#2A2E32;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}
+.kwin .body{position:absolute;top:40px;left:0;right:0;bottom:0;background:#1B1E20;color:#E0E4E8;font-size:28px;line-height:1.34;padding:16px 22px;box-sizing:border-box}
+.title{position:absolute;left:0;right:0;top:340px;text-align:center;color:#fff}
+.title h1{font-size:76px;margin:0;letter-spacing:-1px}
+.title p{font-size:34px;color:#CFE3F3;margin:18px 0 0}
+.endc{position:absolute;left:360px;top:200px;width:1200px;background:rgba(15,27,45,.94);border-radius:18px;padding:50px 60px;color:#fff;font-size:32px;line-height:1.6}
+.endc h2{margin:0 0 20px;font-size:52px}
+.endc code{font-family:'JetBrains Mono',monospace;color:#7BD88F;font-size:28px}
+</style></head>
+<body>
+<div id="frame"><div id="screen"></div><div id="fast" class="hide"></div><div id="fade"></div></div>
+<div id="band"><div id="step"></div><div id="cap"></div><div id="key" class="hide"></div></div>
+<script>
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fmt(line){
+  let hl = false;
+  if (line.startsWith('[hl]')) { hl = true; line = line.slice(4); }
+  let s = esc(line).replace(/\[(g|b|y|r|d|w|c|o)\]/g,'<span class="$1">').replace(/\[\/\]/g,'</span>');
+  return hl ? `<span class="hl">${s}</span>` : s;
+}
+const lerp = (a,b,f) => a + (b-a) * Math.max(0, Math.min(1, f));
+const ease = f => f < 0 ? 0 : f > 1 ? 1 : f*f*(3-2*f);
+
+/* A terminal that replays typed commands and output lines on a timeline. */
+class Term {
+  constructor(prompt, rows) { this.p = prompt; this.rows = rows; this.a = []; this.t = 0; this.keys = []; this.caps = []; this.fast = []; }
+  cap(text, dt = 0) { this.caps.push([this.t + dt, text]); return this; }
+  cmd(text, o = {}) {
+    const cps = o.cps || 30, d = text.length / cps, p = o.prompt ?? this.p, pre = o.pre ?? 0.35;
+    this.a.push({k:'type', t0:this.t, pre, p, text, d, show:o.show});
+    this.keys.push([this.t + pre + d, 'Enter']); this.t += pre + d + (o.after ?? 0.45); return this;
+  }
+  ask(q, ans, o = {}) { return this.cmd(ans, {prompt:q, cps:o.cps || 12, pre:o.pre ?? 0.7, show:o.show, after:o.after ?? 0.3}); }
+  out(lines, dt = 0.045) { lines.forEach((l,i) => this.a.push({k:'line', t0:this.t + i*dt, text:l})); this.t += lines.length*dt + 0.12; return this; }
+  wait(s) { this.t += s; return this; }
+  clear() { this.a.push({k:'clear', t0:this.t}); return this; }
+  prog(label, d, done) { this.a.push({k:'prog', t0:this.t, d, label, done}); this.t += d + 0.1; return this; }
+  timelapse(label, d) { this.fast.push([this.t, this.t + d, label]); return this; }
+  html(t) {
+    let L = [];
+    for (const a of this.a) {
+      if (a.t0 > t) break;
+      if (a.k === 'line') L.push(fmt(a.text));
+      else if (a.k === 'clear') L = [];
+      else if (a.k === 'prog') {
+        const f = Math.min(1, (t - a.t0) / a.d);
+        L.push(f < 1 ? `${esc(a.label)}<span class="bar"><i style="width:${(f*100).toFixed(1)}%"></i></span>${Math.floor(f*100)}%` : fmt(a.done));
+      } else {
+        const s = a.t0 + a.pre, typing = t >= s && t < s + a.d;
+        const n = t < s ? 0 : Math.min(a.text.length, Math.ceil((t - s) / a.d * a.text.length));
+        const shown = a.show === '' ? '' : esc((a.show || a.text).slice(0, n));
+        const cursor = t < s + a.d + 0.2 ? '<span class="cur"> </span>' : '';
+        L.push(fmt(a.p) + shown + cursor);
+      }
+    }
+    return L.slice(-this.rows).join('\n');
+  }
+}
+
+const scenes = [];
+let T0 = 0;
+function scene(o) { o.t0 = T0; T0 += o.dur; scenes.push(o); }
+
+/* ---------------------------------------------------------------- 0. title */
+const desk = inner => `<div class="desk">${inner}<div class="task"><i class="st"></i><i></i><i></i><i class="ps"></i><i></i></div><div class="clock">14:02<br>31/12/2026</div></div>`;
+const MOUSE = (x,y) => `<svg class="mouse" style="left:${x}px;top:${y}px" viewBox="0 0 30 44"><path d="M2 2 L2 36 L11 28 L17 42 L23 39 L17 26 L28 26 Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>`;
+scene({ step:'START', dur:4.5, fadeIn:false,
+  caps:[[0,'Arch Linux + Windows dual boot, start to finish, on the real screens you will see.']],
+  draw: t => desk(`<div class="title" style="opacity:${ease(t/0.6)}"><h1>Dual boot Arch Linux + Windows</h1><p>About 2½ minutes · every screen, in order · github.com/kizo-88/Dualboot</p></div>`) });
+
+/* ---------------------------------------------------------------- 1. windows: open admin PowerShell */
+scene({ step:'1 · WINDOWS', dur:7,
+  caps:[[0,'Download the repo ZIP from <b>github.com/kizo-88/Dualboot</b> and unzip it.'],[2.2,'Open the Start menu, type <b>powershell</b>, choose <b>Run as administrator</b>.']],
+  keys:[[2.4,'Win'],[3.0,'powershell']],
+  draw: t => {
+    const path = [[1500,700,0],[960,1050,2.2],[960,1050,3.6],[1110,465,5.0],[1110,465,7]];
+    let x = path[0][0], y = path[0][1];
+    for (let i = 1; i < path.length; i++) { const [x1,y1,t1] = path[i], [x0,y0,t0] = path[i-1]; if (t >= t0) { const f = ease((t - t0) / (t1 - t0)); x = lerp(x0,x1,f); y = lerp(y0,y1,f); } }
+    const typed = 'powershell'.slice(0, Math.max(0, Math.ceil((t - 3.0) * 12)));
+    const sm = t > 2.4 ? `<div class="start"><div class="search">🔍 ${typed || '<span style="color:#8597B0">Search for apps, settings, and documents</span>'}</div>
+      ${t > 3.4 ? `<div class="res"><div class="best"><div style="width:64px;height:64px;background:#2B4C8C;border-radius:10px;margin-bottom:16px"></div><b>Windows PowerShell</b><br><span style="color:#A9BBD0">System</span></div>
+      <div class="acts"><div>Open</div><div class="${t > 5.0 ? 'on' : ''}">🛡 Run as administrator</div><div>Open file location</div><div>Pin to Start</div></div></div>` : ''}</div>` : '';
+    return desk(sm + MOUSE(x, y));
+  }});
+
+/* ---------------------------------------------------------------- 1b. prep.ps1 */
+const ISO = 'archlinux-2026.12.01-x86_64.iso';
+const ps = new Term('', 23);
+const PS = p => `PS ${p}> `;
+ps.cap('Go to the repo folder and run <b>prep.ps1</b>. Tip: add <b>-DryRun</b> first to only preview.')
+  .wait(0.4).cmd('cd $HOME\\Downloads\\Dualboot-main', {prompt:PS('C:\\Windows\\system32'), cps:34})
+  .cmd('powershell -ExecutionPolicy Bypass -File .\\windows\\prep.ps1 -ShrinkGB 120', {prompt:PS('C:\\Users\\alex\\Downloads\\Dualboot-main'), cps:40})
+  .out(['','[c]==> Checking firmware and disk[/]','[g]  ok  Windows is booted in UEFI mode[/]',
+        '[hl][y]  !!  Secure Boot is ON. Turn it OFF in the BIOS before booting the Arch USB.[/]',
+        '[g]  ok  Windows disk: #0 NVMe SSD 1TB, 954 GB, GPT[/]','[g]  ok  BitLocker is not protecting C:[/]','','[c]==> Fast Startup, hibernation and clock[/]'], 0.07)
+  .cap('It checks your PC. <b>Secure Boot is ON</b>: we switch it off in the BIOS in a moment.', -0.6).wait(1.6)
+  .cap('Answer <b>y</b> to each question. Nothing changes without your y.')
+  .ask('Turn off Fast Startup and hibernation? (needed so Linux can safely use the Windows drive) [y/N]: ', 'y')
+  .out(['[g]  ok  Fast Startup and hibernation are off[/]'])
+  .ask('Make Windows keep the hardware clock in UTC (stops the clock jumping after using Linux)? [y/N]: ', 'y')
+  .out(['[g]  ok  Hardware clock is UTC[/]','','[c]==> Free space for Linux (120 GB)[/]','      Checking how far C: can shrink (can take a minute)...',
+        '      C: 792 GB  ->  672 GB, leaving 120 GB unallocated'], 0.08)
+  .cap('It shrinks C: to make <b>120 GB of free space</b> for Linux.', -0.3)
+  .ask('Shrink C: by 120 GB now? [y/N]: ', 'y')
+  .out(['[hl][g]  ok  C: shrunk. 120 GB is now unallocated (do NOT format it; the Linux installer uses it)[/]','','[c]==> Arch Linux ISO[/]',`      Downloading ${ISO} (about 1.4 GB)...`])
+  .cap('It downloads the Arch ISO and checks it is not broken.').timelapse('⏩ TIME-LAPSE · ~5 min', 2.6)
+  .prog('      ', 2.6, `[g]  ok  ${ISO} downloaded and SHA256 verified[/]`)
+  .out(['','[c]==> Bootable USB (Ventoy)[/]','[g]  ok  ventoy-windows.zip SHA256 verified[/]','','  Number FriendlyName              Size','  ------ ------------              ----','  [w]1      SanDisk Ultra USB 3.0     29 GB[/]',''], 0.06)
+  .cap('Pick your USB stick by number, then type <b>ERASE</b>. Everything on the stick is wiped.')
+  .ask('Number of the USB disk to ERASE (Enter = skip): ', '1')
+  .ask('ALL data on disk 1 (SanDisk Ultra USB 3.0, 29 GB) will be erased. Type ERASE to continue: ', 'ERASE', {cps:9})
+  .out(['      Installing Ventoy on the USB (about a minute)...',`      Copying the ISO to E:\\ ...`]).timelapse('⏩ TIME-LAPSE · ~2 min', 1.2).wait(1.2)
+  .out([`[g]  ok  USB ready: Ventoy + ${ISO}[/]`,'','[c]==> Next steps[/]','  In the BIOS / UEFI settings:','    - Boot mode: UEFI only (CSM / Legacy OFF)','    - Secure Boot: OFF','    - Storage / SATA mode: AHCI','    - Fast Boot: OFF'], 0.06)
+  .cap('Windows is ready. Say <b>y</b> to restart straight into the BIOS.', -0.2)
+  .ask('Reboot into the BIOS / UEFI settings now? [y/N]: ', 'y').wait(1.0);
+scene({ step:'1 · WINDOWS', dur:ps.t, caps:ps.caps, keys:ps.keys, fast:ps.fast, fadeIn:false,
+  draw: t => desk(`<div class="win"><div class="tb">Administrator: Windows PowerShell<span>–☐✕</span></div><div class="body term">${ps.html(t)}</div></div>`) });
+
+/* ---------------------------------------------------------------- 2. BIOS */
+const biosKF = [ // [time, tab, selected row, secureBoot, csm, fastBoot, dialog]
+  [0,'Main',-1,'Enabled','Enabled','Enabled',0],[1.6,'Security',0,'Enabled','Enabled','Enabled',0],[3.0,'Security',0,'Disabled','Enabled','Enabled',0],
+  [4.6,'Boot',0,'Disabled','Enabled','Enabled',0],[5.4,'Boot',1,'Disabled','Enabled','Enabled',0],[6.4,'Boot',1,'Disabled','Disabled','Enabled',0],
+  [7.4,'Boot',2,'Disabled','Disabled','Enabled',0],[8.2,'Boot',2,'Disabled','Disabled','Disabled',0],[9.6,'Advanced',0,'Disabled','Disabled','Disabled',0],
+  [12.0,'Advanced',0,'Disabled','Disabled','Disabled',1],[13.4,'Advanced',0,'Disabled','Disabled','Disabled',2]];
+const biosRows = {
+  Main:[['System Date','Thu 12/31/2026'],['BIOS Version','E7C91AMS.1A0'],['Boot Mode','UEFI']],
+  Security:[['Secure Boot',null],['Administrator Password','Not Installed'],['TPM Device','Enabled']],
+  Boot:[['Boot Mode Select','UEFI'],['CSM Support',null],['Fast Boot',null],['Boot Option #1','Windows Boot Manager']],
+  Advanced:[['SATA / NVMe Mode','AHCI'],['Intel VMD Controller','Disabled'],['Integrated Graphics','Auto']]};
+const biosHelp = {Main:'System information.',Security:'<b style="color:#fff">Secure Boot</b> must be <b style="color:#7BD88F">Disabled</b>: the Arch USB is not signed for it.',
+  Boot:'<b style="color:#fff">CSM</b> off = UEFI only. <b style="color:#fff">Fast Boot</b> off so the USB and the boot-menu key work.',
+  Advanced:'Storage must be <b style="color:#7BD88F">AHCI</b>, not RAID / RST / VMD, or Linux cannot see the disk.'};
+scene({ step:'2 · BIOS', dur:14.6,
+  caps:[[0,'Restarted into the BIOS. On most PCs it is <b>Del</b> or <b>F2</b> while the logo shows.'],[1.6,'<b>Security</b> tab: set <b>Secure Boot</b> to <b>Disabled</b>.'],
+        [4.6,'<b>Boot</b> tab: <b>CSM</b> Disabled (UEFI only) and <b>Fast Boot</b> Disabled.'],[9.6,'<b>Advanced</b>: storage must say <b>AHCI</b>. Here it already does.'],[12.0,'Press <b>F10</b> to save and exit.']],
+  keys:[[1.5,'→'],[2.9,'Enter'],[4.5,'→'],[5.3,'↓'],[6.3,'Enter'],[7.3,'↓'],[8.1,'Enter'],[9.5,'←'],[12.0,'F10'],[13.3,'Enter']],
+  draw: t => {
+    let k = biosKF[0]; for (const f of biosKF) if (t >= f[0]) k = f;
+    const [, tab, sel, sb, csm, fb, dlg] = k;
+    const val = {['Secure Boot']:sb, ['CSM Support']:csm, ['Fast Boot']:fb};
+    const rows = biosRows[tab].map(([n,v],i) => { const vv = v ?? val[n]; return `<div class="row ${i===sel?'sel':''}"><span>${n}</span><span class="v ${vv==='Enabled'&&v===null?'bad':''}">[${vv}]</span></div>`; }).join('');
+    return `<div class="bios"><div class="hd">UEFI SETUP UTILITY<span>CPU 48°C · 14:03</span></div>
+      <div class="tabs">${['Main','Advanced','Security','Boot','Save & Exit'].map(x => `<div class="${x===tab?'on':''}">${x}</div>`).join('')}</div>
+      <div class="list">${rows}</div><div class="help">${biosHelp[tab]}</div>
+      <div class="keys">←→ Select tab   ↑↓ Select item   Enter Change   F10 Save & Exit   Esc Exit</div>
+      ${dlg ? `<div class="dlg">Save configuration and exit?<div class="btns"><div class="on">Yes</div><div>No</div></div></div>` : ''}</div>`;
+  }});
+
+/* ---------------------------------------------------------------- 3. boot menu + ventoy + arch menu */
+scene({ step:'3 · BOOT THE USB', dur:6,
+  caps:[[0,'As the PC restarts, press the <b>boot menu key</b> (F11 on MSI, F12 or F8 on others).'],[2.0,'Pick the entry that starts with <b>UEFI:</b> and names your USB.']],
+  keys:[[0.4,'F11'],[2.6,'↓'],[4.4,'Enter']],
+  draw: t => { const s = t < 2.6 ? 0 : 1; const items = ['Windows Boot Manager (NVMe SSD 1TB)','UEFI: SanDisk Ultra USB 3.0, Partition 1','UEFI: SanDisk Ultra USB 3.0, Partition 2','Enter Setup'];
+    return t < 1.0 ? `<div class="blk"></div>` : `<div class="blk"><div class="bm"><div class="t">Please select boot device:</div>${items.map((x,i)=>`<div class="i ${i===s?'on':''}">${x}</div>`).join('')}<div class="t" style="margin:18px 0 0;color:#8597B0;font-size:22px">↑ and ↓ to move selection, ENTER to select</div></div></div>`; } });
+scene({ step:'3 · BOOT THE USB', dur:6,
+  caps:[[0,'In the Ventoy menu choose the Arch ISO, then <b>Boot in normal mode</b>.']],
+  keys:[[1.6,'Enter'],[3.6,'Enter']],
+  draw: t => `<div class="vt"><div class="top">Ventoy</div><div class="lst">${t < 1.8 ? `<div class="on">${ISO}<span>1.4 GB</span></div>` :
+      `<div class="on">Boot in normal mode</div><div>Boot in grub2 mode</div><div>File checksum</div><div>Return to previous menu</div>`}</div><div class="ft">↑↓ Select   Enter Boot   F1 Help</div></div>` });
+scene({ step:'3 · BOOT THE USB', dur:6,
+  caps:[[0,'Choose <b>Arch Linux install medium (x86_64, UEFI)</b>.'],[2.4,'It boots to a text prompt. That is normal.']],
+  keys:[[1.4,'Enter']],
+  draw: t => t < 1.8 ? `<div class="blk"><div class="bm" style="left:420px;width:1080px;border:none;background:#000"><div class="i on">Arch Linux install medium (x86_64, UEFI)</div><div class="i">Arch Linux install medium (x86_64, UEFI) with speech</div><div class="i">Memtest86+</div><div class="i">EFI Shell</div><div class="i">Reboot Into Firmware Interface</div></div></div>` :
+      `<div class="tty term">${['[  OK  ] Started Journal Service.','[  OK  ] Reached target Local File Systems.','[  OK  ] Started Network Configuration.','[  OK  ] Started Wireless service.','[  OK  ] Reached target Multi-User System.','','Arch Linux 6.18.2-arch1-1 (tty1)','','archiso login: root (automatic login)','','To install Arch Linux follow the installation guide:','https://wiki.archlinux.org/title/Installation_guide',''].slice(0, Math.ceil((t-1.8)*8)).map(l => l.replace('[  OK  ]','[g][  OK  ][/]')).map(fmt).join('\n')}${t > 3.6 ? '\n' + fmt('[r]root[/]@archiso [b]~[/] # ') + '<span class="cur"> </span>' : ''}</div>` });
+
+/* ---------------------------------------------------------------- 4. live USB + dry run */
+const R = '[r]root[/]@archiso [b]~[/] # ';
+const lv = new Term(R, 27);
+const PLAN = ['[hl]  Disk ............ /dev/nvme0n1 (NVMe SSD 1TB, 953.9 GiB)',
+  '[hl]  New partition ... 120 GiB ext4 for Arch, in the free space starting at sector 1662050304',
+  '                    -> only this NEW partition gets formatted. Nothing else on the disk changes.',
+  '[hl]  EFI partition ... /dev/nvme0n1p2 (shared with Windows, mounted at /boot/efi, NOT formatted)',
+  '  Bootloader ...... GRUB as \\EFI\\GRUB\\grubx64.efi, Windows in the menu, Arch first in boot order',
+  '  System .......... host archpc, user alex, Asia/Kuala_Lumpur, en_US.UTF-8, keymap us',
+  '  Desktop ......... kde | GPU driver: nvidia-open (RTX 20xx / GTX 16xx and newer) | swap: zram',
+  '  Packages ........ base linux linux-firmware base-devel networkmanager sudo nano vim git man-db grub efibootmgr os-prober ...'];
+lv.cap('Wi-Fi: run <b>iwctl</b> and connect. With an Ethernet cable, skip this.')
+  .wait(0.3).cmd('iwctl', {cps:12})
+  .cmd('station wlan0 connect "HomeWiFi"', {prompt:'[d][iwd][/]# ', cps:26})
+  .ask('[d]Passphrase:[/] ', '••••••••••', {cps:16})
+  .cmd('exit', {prompt:'[d][iwd][/]# ', cps:10})
+  .cmd('ping -c 2 archlinux.org', {cps:26})
+  .out(['64 bytes from archlinux.org (95.217.163.246): icmp_seq=1 ttl=52 time=181 ms','64 bytes from archlinux.org (95.217.163.246): icmp_seq=2 ttl=52 time=180 ms','2 packets transmitted, [g]2 received[/], 0% packet loss'], 0.4)
+  .cap('Optional: paste your free <b>Gemini key</b> so the AI can double-check the plan.')
+  .cmd('export GEMINI_API_KEY=AIzaSyD3…', {show:'export GEMINI_API_KEY=AIza••••••••••••••••', cps:30})
+  .cap('Download the installer with <b>curl</b>, then do a <b>dry run</b>. A dry run changes nothing.')
+  .cmd('curl -fsSLO https://raw.githubusercontent.com/kizo-88/Dualboot/main/linux/bootstrap.sh', {cps:44})
+  .cmd('bash bootstrap.sh --dry-run', {cps:24})
+  .out(['Scripts saved in /root/dualboot','','[b]==>[/] Checking the system','[g]  ok[/]  root, UEFI mode and internet','','[b]==>[/] Looking for Windows and free space',
+        '[g]  ok[/]  Windows EFI partition: /dev/nvme0n1p2','[g]  ok[/]  Free space: 120 GiB on /dev/nvme0n1 (sectors 1662050304-1913708543)','','[b]==>[/] A few questions (put the answers in config.env to skip these)'], 0.08)
+  .cap('It found Windows and the 120 GB you freed. Answer three questions.')
+  .ask('Computer name (letters, digits, -) [archpc]: ', '', {pre:0.5, after:0.2})
+  .ask('Your username (lowercase, no spaces): ', 'alex')
+  .ask('Time zone, e.g. Asia/Kuala_Lumpur or Europe/London: ', 'Asia/Kuala_Lumpur', {cps:20})
+  .out(['','[b]==>[/] Current layout of /dev/nvme0n1','NAME          SIZE FSTYPE PARTTYPENAME           LABEL','nvme0n1     953.9G','├─nvme0n1p1    16M        Microsoft reserved','├─nvme0n1p2   300M vfat   EFI System','├─nvme0n1p3 792.4G ntfs   Microsoft basic data','├─nvme0n1p4   650M ntfs   Windows recovery env.','└─nvme0n1p5   1.4G ntfs   Windows recovery env.','','[b]==>[/] Plan', ...PLAN], 0.06)
+  .cap('<b>Read the plan.</b> Right disk? About 120 GiB? EFI says <b>NOT formatted</b>? Then it is safe.', -0.2).wait(4.2)
+  .out(['','[b]==>[/] Asking Gemini to double-check the plan (sends the disk layout, no passwords)','[c]Gemini:[/] The new partition uses only the unallocated space and the EFI partition is reused, not formatted. Looks safe.','[g]  ok[/]  Dry run: nothing was changed.'], 0.25)
+  .wait(1.6);
+scene({ step:'4 · LIVE USB', dur:lv.t, caps:lv.caps, keys:lv.keys, draw: t => `<div class="tty term">${lv.html(t)}</div>` });
+
+/* ---------------------------------------------------------------- 5. install */
+const ins = new Term(R, 27);
+const pkgs = 'linux-api-headers tzdata iana-etc filesystem glibc gcc-libs ncurses readline bash zlib openssl coreutils systemd pacman linux linux-firmware intel-ucode base-devel networkmanager sudo grub efibootmgr os-prober ntfs-3g nvidia-open nvidia-utils plasma-desktop sddm konsole dolphin pipewire wireplumber zram-generator'.split(' ');
+ins.cap('Now run it for real: the same command without <b>--dry-run</b>.')
+  .wait(0.3).cmd('bash bootstrap.sh', {cps:22})
+  .out(['[d]   … same checks, questions and plan as the dry run …[/]','','[b]==>[/] Passwords'], 0.15)
+  .cap('Type your password twice. <b>Nothing shows while you type.</b> That is normal.')
+  .ask('Password for alex: ', 'xxxxxxxx', {show:'', cps:10}).ask('Type it again: ', 'xxxxxxxx', {show:'', cps:10})
+  .ask('Use the same password for root? [y/N] ', 'y')
+  .out([''])
+  .cap('Last check. Type the word <b>yes</b>. Before this, nothing was written to the disk.')
+  .ask("[hl]Create and FORMAT the new Arch partition on /dev/nvme0n1 as shown above? Type 'yes' to start: ", 'yes', {cps:8, pre:1.4})
+  .out(['','[b]==>[/] Creating the Arch partition','[g]  ok[/]  Partition table backed up to /tmp/ptable-nvme0n1-20261231-140912.sfdisk','[g]  ok[/]  New partition: /dev/nvme0n1p6',
+        '','[b]==>[/] Formatting /dev/nvme0n1p6 as ext4 and mounting','[g]  ok[/]  Mounted /dev/nvme0n1p6 on /mnt and /dev/nvme0n1p2 on /mnt/boot/efi','','[b]==>[/] Installing packages (this takes a while)'], 0.12)
+  .cap('It backs up the partition table, makes the new partition and installs Arch.', -0.6)
+  .timelapse('⏩ TIME-LAPSE · ~15 min', 4.2)
+  .out(pkgs.map((p,i) => `(${String(Math.round((i+1)*400/pkgs.length)).padStart(3)}/412) installing ${p}`).concat(['(412/412) installing konsole']), 0.12)
+  .out(['[g]  ok[/]  Base system installed, fstab written','','[b]==>[/] Configuring the new system','  -> Time zone and clock','  -> Locale en_US.UTF-8, keymap us','  -> Hostname archpc','  -> User alex (sudo via wheel group)','  -> Services','  -> zram swap','  -> GRUB settings',
+        'Installing for x86_64-efi platform.','Installation finished. No error reported.','[hl]Found Windows Boot Manager on /dev/nvme0n1p2@/efi/Microsoft/Boot/bootmgfw.efi','[g]  ok[/]  Passwords set'], 0.1)
+  .cap('GRUB is installed and it <b>found Windows</b>, so both will be in the menu.', -0.8).wait(1.2)
+  .out(['','[b]==>[/] Done!','  Arch is installed on /dev/nvme0n1p6 next to Windows.','  Remove the USB and reboot: GRUB shows "Arch Linux" and "Windows Boot Manager".'], 0.12)
+  .cap('Done. Pull out the USB stick and answer <b>y</b> to reboot.')
+  .ask('Reboot now? [y/N] ', 'y', {pre:1.2}).wait(0.8);
+scene({ step:'5 · INSTALL', dur:ins.t, caps:ins.caps, keys:ins.keys, fast:ins.fast, draw: t => `<div class="tty term">${ins.html(t)}</div>` });
+
+/* ---------------------------------------------------------------- 6. GRUB + login + update */
+scene({ step:'6 · FIRST BOOT', dur:7,
+  caps:[[0,'The <b>GRUB menu</b> appears on every start. Arch is first; Windows is in the list.'],[3.4,'Pick <b>Windows Boot Manager</b> any time you want Windows. Now: Arch.']],
+  keys:[[2.6,'↓'],[3.2,'↓'],[4.6,'↑'],[5.0,'↑'],[5.8,'Enter']],
+  draw: t => { const s = t < 2.6 ? 0 : t < 3.2 ? 1 : t < 4.6 ? 2 : t < 5.0 ? 1 : 0; const sec = Math.max(1, 10 - Math.floor(t));
+    const it = ['Arch Linux','Advanced options for Arch Linux','Windows Boot Manager (on /dev/nvme0n1p2)','UEFI Firmware Settings'];
+    return `<div class="blk"><div class="gt">GNU GRUB  version 2.14</div><div class="grub">${it.map((x,i)=>`<div class="${i===s?'on':''}">${x}</div>`).join('')}</div>
+      <div class="gh">Use the ↑ and ↓ keys to select which entry is highlighted.<br>Press enter to boot the selected OS, \`e' to edit the commands before booting.${t < 2.6 ? `<br>The highlighted entry will be executed automatically in ${sec}s.` : ''}</div></div>`; } });
+const up = new Term('[g]alex@archpc[/] [b]~[/]$ ', 21);
+up.wait(0.4).cap('Arch uses <b>pacman</b>, not apt. Update everything with <b>sudo pacman -Syu</b>.')
+  .cmd('sudo pacman -Syu', {cps:20}).ask('[sudo] password for alex: ', 'xxxxxxxx', {show:'', cps:10})
+  .out([':: Synchronizing package databases...',' core is up to date',' extra is up to date',':: Starting full system upgrade...',' there is nothing to do'], 0.2)
+  .cap('If a Windows update ever skips GRUB, boot the USB and run <b>bash bootstrap.sh repair</b>.', 0.4).wait(3.4);
+scene({ step:'6 · FIRST BOOT', dur:4.2 + up.t,
+  caps:[[0,'Log in with the user name and password you chose.'], ...up.caps.map(([a,b]) => [a + 4.2, b])], keys:[[3.0,'Enter'], ...up.keys.map(([a,b]) => [a + 4.2, b])],
+  draw: t => t < 4.2 ? `<div class="kde"><div class="login"><div class="av">A</div><div class="nm">alex</div><div class="pw">${'•'.repeat(Math.max(0, Math.min(8, Math.ceil((t-1)*6))))}</div></div><div class="panel"></div></div>` :
+      `<div class="kde"><div class="kwin"><div class="tb">alex : bash — Konsole</div><div class="body term">${up.html(t - 4.2)}</div></div><div class="panel"></div></div>` });
+
+/* ---------------------------------------------------------------- 7. end */
+scene({ step:'DONE', dur:6,
+  caps:[[0,'That is it. Full A–Z guide with every error and its fix: <b>TUTORIAL.md</b> in the repo.']],
+  draw: t => `<div class="kde"><div class="endc" style="opacity:${ease(t/0.5)}"><h2>Dual boot done ✔</h2>
+    1. Windows: <code>prep.ps1</code> &nbsp;·&nbsp; 2. BIOS: Secure Boot off, CSM off, AHCI<br>
+    3. Boot menu → <code>UEFI: USB</code> → Arch ISO<br>
+    4. <code>bash bootstrap.sh --dry-run</code> then <code>bash bootstrap.sh</code><br>
+    5. GRUB menu: Arch Linux or Windows<br><br>
+    <span style="color:#A9BBD0">Errors and fixes: TUTORIAL.md part O · Fix boot: <code>bash bootstrap.sh repair</code></span></div><div class="panel"></div></div>` });
+
+const TOTAL = T0;
+function render(t) {
+  let i = scenes.length - 1; while (i > 0 && scenes[i].t0 > t) i--;
+  const s = scenes[i], lt = t - s.t0;
+  const scr = s.draw(lt);
+  document.getElementById('screen').innerHTML = scr;
+  let cap = ''; for (const [ct, c] of (s.caps || [])) if (lt >= ct) cap = c;
+  let key = ''; for (const [kt, k] of (s.keys || [])) if (lt >= kt && lt < kt + 0.7) key = k;
+  let fast = ''; for (const [a, b, l] of (s.fast || [])) if (lt >= a && lt < b) fast = l;
+  document.getElementById('cap').innerHTML = cap;
+  document.getElementById('step').textContent = s.step;
+  const K = document.getElementById('key'); K.textContent = key; K.classList.toggle('hide', !key);
+  const F = document.getElementById('fast'); F.textContent = fast; F.classList.toggle('hide', !fast);
+  const fin = s.fadeIn === false ? 1 : Math.min(1, lt / 0.3), fout = i === scenes.length - 1 ? Math.min(1, (s.dur - lt) / 0.6) : 1;
+  const op = (1 - Math.min(fin, fout)).toFixed(2);
+  document.getElementById('fade').style.opacity = op;
+  return [i, scr, cap, key, fast, op].join('|');
+}
+render(0);
+</script></body></html>

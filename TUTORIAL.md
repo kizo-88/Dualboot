@@ -2,7 +2,7 @@
 
 This tutorial follows every step of putting Arch Linux next to Windows on one UEFI PC, in order, from the downloads to the first boot. It also covers the problems we hit while building and testing this project (and how each was fixed), and the errors you are most likely to see, with the fix for each.
 
-Other formats: the [Word version](tutorial/Dualboot-AZ-Tutorial.docx), the [slides](README.md#slides) and the [video](tutorial/dualboot-tutorial.mp4).
+Other formats: the [Word version](tutorial/Dualboot-AZ-Tutorial.docx), the [slides](README.md#slides) and the [screen video](tutorial/dualboot-tutorial.mp4) (about 2½ minutes).
 
 ![The A–Z roadmap](tutorial/slides/04-atoz.png)
 
@@ -92,7 +92,7 @@ If you do it by hand instead of with prep.ps1, verify the ISO in PowerShell and 
 Get-FileHash .\archlinux-x86_64.iso -Algorithm SHA256
 ```
 
-> **Private repository:** the one-line `curl … bootstrap.sh` download in part G only works if the GitHub repository is **public**. If you keep it private, copy the `linux/` folder onto the Ventoy USB as well (see [O, "curl: (22) 404"](#o-errors-you-may-hit-and-how-to-solve-them)).
+> The repository is **public**, so the one-line `curl … bootstrap.sh` download in part G works on the live USB. (If you fork it and make your fork private, copy the `linux/` folder onto the Ventoy USB instead.)
 
 ---
 
@@ -352,7 +352,7 @@ These are real issues found while writing and testing these scripts and this rep
 | 6 | Partition type check failed by letter case | `sfdisk` printed the type GUID in capitals; the script compared it in lower case | The comparison now ignores case |
 | 7 | The AI safety filter blocked good commands | `grub-install` matched a rule for the word *install*; `pacman -S python` was blocked too | Changed to an **allowlist** of tools, plus specific rules for where a command may write (`grub-mkconfig` only to `/boot/grub/grub.cfg`, no output into the EFI folder of Windows, etc.) |
 | 8 | Video frames had text cut off | The browser added its default margins to headings and paragraphs, so slides overflowed | Added a small reset style so the render matches the slide viewer |
-| 9 | `curl … bootstrap.sh` returned 404 | The GitHub repository is **private**, so `raw.githubusercontent.com` can't serve it without login | Make the repository public, or copy `linux/` onto the USB (see part O) |
+| 9 | `curl … bootstrap.sh` returned 404 | The GitHub repository was **private**, so `raw.githubusercontent.com` can't serve it without login | Made the repository **public** (Dec 31, 2026); the download now works |
 | 10 | `GRUB_TIMEOUT` set twice | `/etc/default/grub` on the test PC had `GRUB_TIMEOUT=5` and later `GRUB_TIMEOUT=10`; the last one wins | The installer's `set_grub` rewrites every matching line with the same value, so there is no conflict. To clean up by hand: delete the extra line, then `sudo grub-mkconfig -o /boot/grub/grub.cfg` |
 | 11 | `apt: command not found` | Ran `sudo apt update` on Arch | Arch uses **pacman**: `sudo pacman -Syu` (see the table in part K) |
 | 12 | `yay` failed at "Diffs to show" | `less: command not found` | `sudo pacman -S less` (yay uses `less` to show the PKGBUILD diff) |
@@ -403,7 +403,7 @@ Grouped by stage. Search this page (`Ctrl+F`) for the exact text you see.
 |---|---|---|
 | `ping: archlinux.org: Temporary failure in name resolution` | No network | Ethernet cable, or `iwctl` (part G). Check `ip link` |
 | `iwctl`: *No devices* / `wlan0` missing | Wi-Fi blocked or no driver | `rfkill unblock all`; some Broadcom/Realtek cards need Ethernet or a phone USB tether first |
-| `curl: (22) The requested URL returned error: 404` | Repository private or wrong URL | Make the repo public. Or: copy `linux/` onto the Ventoy USB, then `mkdir /usb && mount /dev/sdX1 /usb && cp -r /usb/linux /root/ && cd /root/linux && bash install.sh` (find `sdX1` with `lsblk`) |
+| `curl: (22) The requested URL returned error: 404` | Typo in the URL, or a private fork | Copy the URL exactly from this page. Or: copy `linux/` onto the Ventoy USB, then `mkdir /usb && mount /dev/sdX1 /usb && cp -r /usb/linux /root/ && cd /root/linux && bash install.sh` (find `sdX1` with `lsblk`) |
 | `curl: (6) Could not resolve host` | DNS not ready yet | Wait 10 s and retry; `ping archlinux.org` first |
 | *Not booted in UEFI mode* | USB started in Legacy mode | Reboot and pick the `UEFI:` USB entry; turn CSM off |
 

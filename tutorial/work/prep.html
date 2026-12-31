@@ -196,7 +196,7 @@ aside { display: none; }
 <p class="ln"><span class="p">PS&gt;</span> powershell -ExecutionPolicy Bypass -File .\windows\prep.ps1 -ShrinkGB 120</p>
 </div>
 <aside>Run the dry run first: it shows every step without changing anything. The real run asks before each change, and you must type ERASE before it wipes the USB. If BitLocker is on, save your recovery key at aka.ms/myrecoverykey first.</aside>
-<div class="bar" style="width:549px"></div><div class="cap"><p>Run prep.ps1 as Administrator. Start with -DryRun. The real run asks before every change.</p></div></section><script>
+</section><script>
 const units = [];
 document.querySelectorAll('section .in').forEach(el => {
   const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];
