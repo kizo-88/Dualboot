@@ -1,0 +1,16 @@
+<section id="errors2" class="alt" data-transition="fade">
+<p class="eyebrow">ERRORS YOU MAY HIT · DURING AND AFTER</p>
+<h2>Installer, GRUB and Arch</h2>
+<table class="in" style="--i:0;font-size:25px">
+<tr class="head"><th style="width:42%">You see</th><th style="width:58%">Do this</th></tr>
+<tr><td>Largest free space … is only …</td><td>Shrink C: and leave it Unallocated</td></tr>
+<tr><td>PGP signature … unknown trust</td><td>pacman -Sy archlinux-keyring, retry</td></tr>
+<tr><td>failed retrieving file (mirror)</td><td>reflector --latest 10 --sort rate --save …</td></tr>
+<tr><td>EFI variables are not supported</td><td>USB booted in Legacy: use the UEFI entry</td></tr>
+<tr><td>PC goes straight to Windows</td><td>Arch first in BIOS, or bootstrap.sh repair</td></tr>
+<tr><td>grub rescue&gt; prompt</td><td>Live USB → bash bootstrap.sh repair</td></tr>
+<tr><td>Windows clock hours off</td><td>RealTimeIsUniversal = 1 in the registry</td></tr>
+<tr><td>could not lock database</td><td>No pacman running? rm /var/lib/pacman/db.lck</td></tr>
+</table>
+<aside>Most install errors are network, keyring or boot-mode problems. After the install, the usual one is a Windows update moving Windows back to first in the boot order.</aside>
+</section>

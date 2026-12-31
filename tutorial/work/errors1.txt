@@ -1,0 +1,5 @@
+file '/home/KIZO/Dualboot/tutorial/work/errors1-00.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/errors1-01.png'
+duration 7.653846153846153
+file '/home/KIZO/Dualboot/tutorial/work/errors1-01.png'

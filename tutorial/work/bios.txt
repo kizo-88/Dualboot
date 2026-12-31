@@ -1,0 +1,7 @@
+file '/home/KIZO/Dualboot/tutorial/work/bios-00.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/bios-01.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/bios-02.png'
+duration 9.192307692307692
+file '/home/KIZO/Dualboot/tutorial/work/bios-02.png'

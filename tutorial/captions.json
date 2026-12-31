@@ -2,6 +2,7 @@
   "cover": "This tutorial puts Arch Linux next to Windows on one PC. Three scripts do most of the work.",
   "flow": "There are four stages. Scripts handle Windows and the install. You change the BIOS, pick the USB and approve every AI fix.",
   "roles": "You make every decision. The scripts run the commands. Gemini only reviews, explains and suggests.",
+  "atoz": "The written tutorial has seventeen parts, A to Q. Parts N and O cover the problems we fixed and the errors you may hit.",
   "downloads": "You need a USB stick and this repo. The Windows script downloads and checks the Arch ISO and Ventoy for you.",
   "prep": "Run prep.ps1 as Administrator. Start with -DryRun. The real run asks before every change.",
   "bios": "Next, the one manual step. In the BIOS set UEFI only, Secure Boot off, CSM off and AHCI storage mode.",
@@ -15,5 +16,8 @@
   "firstboot": "Remove the USB and reboot. GRUB lets you choose Arch Linux or Windows each time.",
   "repair": "If Windows Update takes over the boot order, run repair.sh from Arch or from the live USB.",
   "trouble": "Most problems come from BIOS settings or the boot order. Here are the usual fixes.",
+  "problems": "These problems came up while building and testing the project. Each one is already fixed in the scripts.",
+  "errors1": "Before the install, most errors come from PowerShell rules, BIOS settings, boot mode or the network.",
+  "errors2": "During and after the install, look for keyring, mirror and boot-order problems. repair fixes the boot menu.",
   "end": "Keep these commands handy. The scripts and the full guide are in the Dualboot repo."
 }

@@ -1,0 +1,13 @@
+file '/home/KIZO/Dualboot/tutorial/work/safety-00.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/safety-01.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/safety-02.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/safety-03.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/safety-04.png'
+duration 0.6
+file '/home/KIZO/Dualboot/tutorial/work/safety-05.png'
+duration 7.269230769230769
+file '/home/KIZO/Dualboot/tutorial/work/safety-05.png'

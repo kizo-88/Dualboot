@@ -1,0 +1,16 @@
+<section id="errors1" class="alt" data-transition="fade">
+<p class="eyebrow">ERRORS YOU MAY HIT · BEFORE THE INSTALL</p>
+<h2>Windows, BIOS and live USB</h2>
+<table class="in" style="--i:0;font-size:25px">
+<tr class="head"><th style="width:42%">You see</th><th style="width:58%">Do this</th></tr>
+<tr><td>running scripts is disabled</td><td>powershell -ExecutionPolicy Bypass -File …</td></tr>
+<tr><td>Shrink gives too little space</td><td>powercfg /h off, pause restore points, shrink again</td></tr>
+<tr><td>Secure Boot Violation</td><td>Secure Boot off in the BIOS</td></tr>
+<tr><td>Black screen after choosing Arch</td><td>Press e at the menu, add nomodeset</td></tr>
+<tr><td>INACCESSIBLE_BOOT_DEVICE after AHCI</td><td>Safe Mode trick with bcdedit (part E)</td></tr>
+<tr><td>Not booted in UEFI mode</td><td>CSM off; pick the “UEFI:” USB entry</td></tr>
+<tr><td>Temporary failure in name resolution</td><td>Cable, or iwctl → station wlan0 connect</td></tr>
+<tr><td>curl: (22) … error: 404</td><td>Repo private: make public, or use linux/ from USB</td></tr>
+</table>
+<aside>These are the errors most people hit before the installer even starts. Part O of the tutorial has more, grouped by stage.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="problems" class="dark" data-transition="fade">
+<p class="eyebrow">WHILE BUILDING IT</p>
+<h2>Problems we found, and the fixes</h2>
+<table class="in dtable" style="--i:0;font-size:25px">
+<tr class="head"><th style="width:36%">Problem</th><th style="width:64%">Fix</th></tr>
+<tr><td>HTTPS git clone asked for a login</td><td>Cloned over SSH: git@github.com:kizo-88/Dualboot.git</td></tr>
+<tr><td>Repair command started the installer</td><td>New argument: bash bootstrap.sh repair</td></tr>
+<tr><td>/mnt busy check ran after partitioning</td><td>Moved to the start, before anything is written</td></tr>
+<tr><td>Partition type check failed on letter case</td><td>Comparison now ignores upper / lower case</td></tr>
+<tr><td>Sizes said “GB” but were GiB</td><td>Shown as GiB / MiB, rounded to nearest</td></tr>
+<tr><td>AI filter blocked grub-install, pacman -S</td><td>Allowlist of tools + rules on where each may write</td></tr>
+<tr><td>bootstrap.sh download gave 404</td><td>Repo is private: make it public or copy linux/ to the USB</td></tr>
+<tr><td>apt: command not found · yay needs less</td><td>Arch uses pacman -Syu · pacman -S less</td></tr>
+</table>
+<aside>Every one of these is already fixed in the scripts. Part N of TUTORIAL.md has the full list, including the duplicate GRUB_TIMEOUT line and the video rendering fix.</aside>
+</section>

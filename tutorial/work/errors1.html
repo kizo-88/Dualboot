@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset='utf-8'><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"><style>
+h1, h2, h3, p, ul, ol { margin: 0; }
+table { border-collapse: collapse; }
+th, td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid rgba(15,27,45,0.18); }
+:root {
+  --ink: #0F1B2D;
+  --ink2: #1A2B44;
+  --paper: #F4F1EA;
+  --paper2: #E8E2D4;
+  --card: #FBF9F4;
+  --line: #D9D2C2;
+  --blue: #1793D1;
+  --blue-d: #0E6BA8;
+  --orange: #E8833A;
+  --mute: #4A5568;
+  --mute-d: #A9BBD0;
+  --code: #0B1422;
+  --codetext: #E6EDF3;
+  --codecmt: #8597B0;
+  --green: #7BD88F;
+}
+
+body { font-family: 'IBM Plex Sans', Arial, sans-serif; color: var(--ink); }
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--blue); color: var(--ink); }
+
+/* type scale: 112 / 64 / 40 / 30 / 24 */
+.eyebrow {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--blue-d);
+}
+.dark .eyebrow { color: var(--blue); }
+.accent .eyebrow { color: var(--ink); }
+
+h1 { font-size: 112px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; margin-top: 12px; margin-bottom: 48px; }
+h3 { font-size: 30px; font-weight: 600; line-height: 1.25; }
+
+.lead { font-size: 40px; line-height: 1.3; color: var(--mute); }
+.dark .lead { color: var(--mute-d); }
+.accent .lead { color: var(--ink); }
+.body { font-size: 30px; line-height: 1.4; color: var(--mute); }
+.dark .body { color: var(--mute-d); }
+.small { font-size: 24px; line-height: 1.4; color: var(--mute); }
+.dark .small { color: var(--mute-d); }
+.rule { width: 160px; height: 8px; background: var(--blue); border-radius: 4px; }
+.spacer { flex: 1; }
+
+/* code blocks */
+.code {
+  background: var(--code);
+  border-radius: 16px;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+}
+.code .ln {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 26px;
+  line-height: 1.55;
+  color: var(--codetext);
+  white-space: nowrap;
+}
+.code .c { color: var(--codecmt); }
+.code .p { color: var(--blue); }
+.code .g { color: var(--green); }
+.code .o { color: var(--orange); }
+
+/* cards */
+.row { display: flex; gap: 32px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+.card {
+  flex: 1;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dark .card { background: var(--ink2); border-color: var(--ink2); }
+.card .num {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--blue-d);
+}
+.dark .card .num { color: var(--blue); }
+.card .txt { font-size: 28px; line-height: 1.35; color: var(--mute); }
+.dark .card .txt { color: var(--mute-d); }
+.card .title { font-size: 34px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.dark .card .title { color: var(--paper); }
+.card .mono {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  color: var(--blue-d);
+}
+
+.tag {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 600;
+  padding: 6px 18px;
+  border-radius: 40px;
+  align-self: flex-start;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tag.you { background: var(--orange); color: var(--ink); }
+.tag.done { background: var(--blue); color: var(--ink); }
+
+/* tables */
+table { width: 100%; font-size: 28px; color: var(--ink); }
+table tr.head { background: var(--ink); }
+table th { color: var(--paper); }
+
+/* GRUB menu mock */
+.grub {
+  background: var(--code);
+  border-radius: 16px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.grub .item {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 26px;
+  color: var(--codetext);
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+.grub .sel { background: var(--blue); color: var(--ink); }
+.grub .hint {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  color: var(--codecmt);
+  margin-top: 16px;
+}
+
+/* motion: everything is in place within ~1s */
+.in { animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 110ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* A–Z roadmap grid */
+.atoz { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+.az { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+.az .l { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 40px; font-weight: 600; color: var(--blue-d); line-height: 1.1; }
+.az .t { font-size: 24px; line-height: 1.3; color: var(--ink); }
+.az.hot { background: var(--orange); border-color: var(--orange); }
+.az.hot .l { color: var(--ink); }
+
+/* tables on dark slides */
+.dark table { color: var(--paper); }
+.dark table tr.head { background: var(--blue); }
+.dark table tr.head th { color: var(--ink); }
+
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0F1B2D; }
+section { width: 1920px; height: 1080px; position: relative; }
+aside { display: none; }
+.in { animation: none !important; }
+.hide { visibility: hidden; }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; background: rgba(11,20,34,0.92);
+       display: flex; align-items: center; justify-content: center; padding: 0 160px; box-sizing: border-box; }
+.cap p { margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 32px; line-height: 1.3;
+         color: #E6EDF3; text-align: center; }
+.bar { position: absolute; left: 0; top: 0; height: 8px; background: #1793D1; }
+</style></head><body><section id="errors1" class="alt" data-transition="fade">
+<p class="eyebrow">ERRORS YOU MAY HIT · BEFORE THE INSTALL</p>
+<h2>Windows, BIOS and live USB</h2>
+<table class="in" style="--i:0;font-size:25px">
+<tr class="head"><th style="width:42%">You see</th><th style="width:58%">Do this</th></tr>
+<tr><td>running scripts is disabled</td><td>powershell -ExecutionPolicy Bypass -File …</td></tr>
+<tr><td>Shrink gives too little space</td><td>powercfg /h off, pause restore points, shrink again</td></tr>
+<tr><td>Secure Boot Violation</td><td>Secure Boot off in the BIOS</td></tr>
+<tr><td>Black screen after choosing Arch</td><td>Press e at the menu, add nomodeset</td></tr>
+<tr><td>INACCESSIBLE_BOOT_DEVICE after AHCI</td><td>Safe Mode trick with bcdedit (part E)</td></tr>
+<tr><td>Not booted in UEFI mode</td><td>CSM off; pick the “UEFI:” USB entry</td></tr>
+<tr><td>Temporary failure in name resolution</td><td>Cable, or iwctl → station wlan0 connect</td></tr>
+<tr><td>curl: (22) … error: 404</td><td>Repo private: make public, or use linux/ from USB</td></tr>
+</table>
+<aside>These are the errors most people hit before the installer even starts. Part O of the tutorial has more, grouped by stage.</aside>
+<div class="bar" style="width:1737px"></div><div class="cap"><p>Before the install, most errors come from PowerShell rules, BIOS settings, boot mode or the network.</p></div></section><script>
+const units = [];
+document.querySelectorAll('section .in').forEach(el => {
+  const lines = el.classList.contains('code') ? el.querySelectorAll('.ln') : [];
+  if (lines.length) { el.classList.add('codewrap'); lines.forEach(l => units.push(l)); }
+  else units.push(el);
+});
+const step = parseInt(location.hash.slice(1) || '9999', 10);
+units.forEach((u, i) => { if (i >= step) u.classList.add('hide'); });
+document.body.dataset.steps = units.length;
+</script></body></html>
