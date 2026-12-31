@@ -1,5 +1,0 @@
-file '/home/KIZO/Dualboot/tutorial/work/problems-00.png'
-duration 0.6
-file '/home/KIZO/Dualboot/tutorial/work/problems-01.png'
-duration 8.423076923076923
-file '/home/KIZO/Dualboot/tutorial/work/problems-01.png'
